@@ -1,0 +1,7 @@
+# dune init project abalone
+# OCAMLPARAM: unset
+# Shared cache: disabled
+# Shared cache location: /Users/isekku/.cache/dune/db
+# Workspace root: "/Users/isekku/Desktop/Projet de Programmation
+# Fonctionnelle/Projet/abalone/abalone"
+# Auto-detected concurrency: 8
