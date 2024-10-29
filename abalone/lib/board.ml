@@ -31,5 +31,3 @@ let init =
   matrix
 
 let isValid c = if c.hx == 0 then true else false
-
-let test = init;
