@@ -1,8 +1,10 @@
+open Board
+
 type game_state = {
-  board : int array array;
+  board : box array array;
 }
 type game_view  = {
-  board : int array array;
+  board : box array array;
 }
 type direction = UpLeft | UpRight | Left | Right | DownLeft | DownRight 
 
@@ -14,7 +16,15 @@ type outcome = Next of game_state
             |Error of error
             |Endgame of player
 
+
+
+(*=============TODO=============*)
+(*Bien definir les fonction (les changer d'endroits si necessaire)*)
+
 val view : game_state -> player -> game_view
+
+(*
 val display : game_view -> unit
 val act : player -> play -> game_state
 val bot : game_view -> play
+*)
