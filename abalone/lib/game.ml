@@ -1,16 +1,18 @@
 open Board
 
-type coordinate = Board.coordinate
-type direction = Board.direction
-type box = Board.box
-
-type game_state = {board : box array array;}
-
-type game_view = {board : box array array;}
 
 type player = Player of int | Bot
 type play = Push of {coord : coordinate; dir : direction} | Pull of {coord : coordinate; numb : int; allyDir : direction; finalDir : direction}
 type error = IllegalMove of string | BadCoordinate of string
+
+
+type game_state = {board : box array array;}
+
+type game_view  = {
+  board : box array array;
+  player : player
+}
+
 
 type outcome = Next of game_state
             |Error of error
@@ -97,3 +99,9 @@ let makePull matrix c count allyDir finalDir playerNumber =
         matrix.(c.hx).(c.hy) <- Box 0;
         move matrix (nextCoordinate c allyDir) (count-1) allyDir finalDir
     in move matrix c count allyDir finalDir
+
+(*Probleme de typage obliger de preciser game state*)
+(*
+let view (state : game_state)  (player : player)  = 
+  { board = Array.map Array.copy state.board ; player = player;}
+*)
