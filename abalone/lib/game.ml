@@ -17,6 +17,16 @@ type outcome = Next of game_state
             |Endgame of player
 
 (*Fonctions permettant de réaliser un pull*)
+
+(** Permet de vérifier si on peut effectuer un 'push' depuis la coordonnée actuelle.
+    @param matrix La matrice représentant le jeu
+    @param c Les coordonnées du point actuel.
+    @param direction La direction vers lequel on veut réaliser le 'push'
+    @param countAlly Accumulateur permettant de compter le nombre d'allié.
+    @param countEnnemy Accumulateur permettant de compter le nombre d'ennemi.
+    @param playerNumber Valeur représentant le joueur actuel.
+    @return Un boolean permettant de savoir si on peut effecteur le 'push'.
+*)
 let rec canPush matrix c direction countAlly countEnnemy playerNumber =
   if not (isValid c matrix) && not (isOutOfBoard c matrix) then false else
     if isOutOfBoard c matrix then 
@@ -29,19 +39,13 @@ let rec canPush matrix c direction countAlly countEnnemy playerNumber =
     |Box a when a = playerNumber -> if countEnnemy > 0 then false else (true && canPush matrix (nextCoordinate c direction) direction (countAlly + 1) countEnnemy playerNumber)
     |_ -> true && canPush matrix (nextCoordinate c direction) direction countAlly (countEnnemy+1) playerNumber
 
-let rec canPush matrix c direction countAlly countEnnemy playerNumber =
-  if not (isValid c matrix) && not (isOutOfBoard c matrix) then false else
-    if isOutOfBoard c matrix then 
-      if countEnnemy = 0 then false else
-        if countAlly > 0 && countAlly > countEnnemy then true
-        else false
-    else
-    match (matrix.(c.hx).(c.hy)) with
-    |Box 0 -> if (countAlly <= 3 && ((countAlly = 0 && countEnnemy = 0) || countAlly > countEnnemy)) then true else false
-    |Box a when a = playerNumber -> if countEnnemy > 0 then false else (true && canPush matrix (nextCoordinate c direction) direction (countAlly + 1) countEnnemy playerNumber)
-    |_ -> true && canPush matrix (nextCoordinate c direction) direction countAlly (countEnnemy+1) playerNumber
-
-
+(** Permet de réaliser un 'push' si possible depuis la coordonnée actuelle.
+    @param matrix La matrice représentant le jeu
+    @param c Les coordonnées du point actuel.
+    @param direction La direction vers lequel on veut réaliser le 'push'
+    @param playerNumber Valeur représentant le joueur actuel.
+    @return Un outcome retournant soit l'état de notre matrice si le 'push' à pu se réaliser avec succès et une erreur sinon.
+*)
 let makePush matrix c direction playerNumber = 
   if not (canPush matrix c direction 0 0 playerNumber) then Error (IllegalMove "Il est interdit de faire ce coup")
   else 
@@ -54,6 +58,16 @@ let makePush matrix c direction playerNumber =
     in move matrix c direction Null
 
 (*Fonctions permettant de réaliser un push*)
+
+(** Permet de vérifier si on peut effectuer un 'pull' depuis la coordonnée actuelle.
+    @param matrix La matrice représentant le jeu
+    @param c Les coordonnées du point actuel.
+    @param count Le nombre de pion qu'on veut bouger
+    @param allyDir La direction vers lequel se trouve les pions alliés.
+    @param finalDir La direction vers lequel on veut bouger le(s) pion(s).
+    @param playerNumber Valeur représentant le joueur actuel.
+    @return Un boolean permettant de savoir si on peut effecteur le 'pull'.
+*)
 let rec canPull matrix c count allyDir finalDir playerNumber=
   match matrix.(c.hx).(c.hy) with
   |Null -> false
@@ -66,6 +80,13 @@ let rec canPull matrix c count allyDir finalDir playerNumber=
         |Box 0 -> true && canPull matrix (nextCoordinate c allyDir) (count-1) allyDir finalDir playerNumber
         |_ -> false
 
+(** Permet de réaliser un 'pull' si possible depuis la coordonnée actuelle.
+    @param matrix La matrice représentant le jeu
+    @param c Les coordonnées du point actuel.
+    @param direction La direction vers lequel on veut réaliser le 'pull'
+    @param playerNumber Valeur représentant le joueur actuel.
+    @return Un outcome retournant soit l'état de notre matrice si le 'pull' à pu se réaliser avec succès et une erreur sinon.
+*)
 let makePull matrix c count allyDir finalDir playerNumber =
   if not (canPull matrix c count allyDir finalDir playerNumber) then Error (IllegalMove "Il est interdit de faire ce coup")
   else

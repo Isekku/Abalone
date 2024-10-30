@@ -1,5 +1,5 @@
 type coordinate
-type direction = UpLeft | UpRight | Left | Right | DownLeft | DownRight 
+type direction 
 type box
 
 type game_state = {
@@ -17,8 +17,8 @@ type outcome = Next of game_state
             |Error of error
             |Endgame of player
 
-val makePush : coordinate -> direction -> play
-val makePull : coordinate -> int -> direction -> direction -> play
+val makePush : box array array -> coordinate -> direction -> int -> outcome
+val makePull : box array array -> coordinate -> int -> direction -> direction -> int -> outcome
 
 (*val act : player -> play -> box array array -> bool*)
 
