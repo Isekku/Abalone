@@ -1,20 +1,33 @@
-type game_state = {
-  board : int array array;
-}
-type game_view  = {
-  board : int array array;
-}
+open Board
+
 type direction = UpLeft | UpRight | Left | Right | DownLeft | DownRight 
 
 type player = Player of int | Bot
 type play = Push of int*int*direction | Move of int*int*int*direction*direction 
 type error = IllegalMove of string | BadCoordinate of string
 
+
+
+type game_state = {
+  board : box array array;
+}
+type game_view  = {
+  board : box array array;
+  player : player
+}
+
 type outcome = Next of game_state
             |Error of error
             |Endgame of player
 
+
+(*=============TODO=============*)
+(*Bien definir les fonction (les changer d'endroits si necessaire)*)
+
 val view : game_state -> player -> game_view
+
+(*
 val display : game_view -> unit
 val act : player -> play -> game_state
 val bot : game_view -> play
+*)

@@ -1,4 +1,4 @@
 (library
   (name abalone)
  
-  (modules_without_implementation game))
+)
