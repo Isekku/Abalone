@@ -1,23 +1,33 @@
 open Board
 
-type game_state = {
-  board : int array array;
-}
-
-type game_view = {
-  board : int array array;
-}
-
 type coordinate = Board.coordinate
 type direction = Board.direction
+type box = Board.box
+
+type game_state = {board : box array array;}
+
+type game_view = {board : box array array;}
 
 type player = Player of int | Bot
-type play = Push of {coord : coordinate; dir : direction} | Move of {coord : coordinate; numb : int; allyDir : direction; finalDir : direction}
+type play = Push of {coord : coordinate; dir : direction} | Pull of {coord : coordinate; numb : int; allyDir : direction; finalDir : direction}
 type error = IllegalMove of string | BadCoordinate of string
 
 type outcome = Next of game_state
             |Error of error
             |Endgame of player
+
+(*Fonctions permettant de réaliser un pull*)
+let rec canPush matrix c direction countAlly countEnnemy playerNumber =
+  if not (isValid c matrix) && not (isOutOfBoard c matrix) then false else
+    if isOutOfBoard c matrix then 
+      if countEnnemy = 0 then false else
+        if countAlly > 0 && countAlly > countEnnemy then true
+        else false
+    else
+    match (matrix.(c.hx).(c.hy)) with
+    |Box 0 -> if (countAlly <= 3 && ((countAlly = 0 && countEnnemy = 0) || countAlly > countEnnemy)) then true else false
+    |Box a when a = playerNumber -> if countEnnemy > 0 then false else (true && canPush matrix (nextCoordinate c direction) direction (countAlly + 1) countEnnemy playerNumber)
+    |_ -> true && canPush matrix (nextCoordinate c direction) direction countAlly (countEnnemy+1) playerNumber
 
 let rec canPush matrix c direction countAlly countEnnemy playerNumber =
   if not (isValid c matrix) && not (isOutOfBoard c matrix) then false else
@@ -31,6 +41,19 @@ let rec canPush matrix c direction countAlly countEnnemy playerNumber =
     |Box a when a = playerNumber -> if countEnnemy > 0 then false else (true && canPush matrix (nextCoordinate c direction) direction (countAlly + 1) countEnnemy playerNumber)
     |_ -> true && canPush matrix (nextCoordinate c direction) direction countAlly (countEnnemy+1) playerNumber
 
+
+let makePush matrix c direction playerNumber = 
+  if not (canPush matrix c direction 0 0 playerNumber) then Error (IllegalMove "Il est interdit de faire ce coup")
+  else 
+    let rec move matrix c direction current =
+      if isOutOfBoard c matrix then Next {board = matrix}
+      else
+        let temp = matrix.(c.hx).(c.hy) in
+        matrix.(c.hx).(c.hy) <- current;
+        if temp = Box 0 then Next {board = matrix} else move matrix (nextCoordinate c direction) direction temp;
+    in move matrix c direction Null
+
+(*Fonctions permettant de réaliser un push*)
 let rec canPull matrix c count allyDir finalDir playerNumber=
   match matrix.(c.hx).(c.hy) with
   |Null -> false
@@ -42,3 +65,14 @@ let rec canPull matrix c count allyDir finalDir playerNumber=
         match matrix.(newPos.hx).(newPos.hy) with
         |Box 0 -> true && canPull matrix (nextCoordinate c allyDir) (count-1) allyDir finalDir playerNumber
         |_ -> false
+
+let makePull matrix c count allyDir finalDir playerNumber =
+  if not (canPull matrix c count allyDir finalDir playerNumber) then Error (IllegalMove "Il est interdit de faire ce coup")
+  else
+    let rec move matrix c count allyDir finalDir =
+      if count = 0 then Next {board = matrix} else
+        let newPos = nextCoordinate c finalDir in
+        matrix.(newPos.hx).(newPos.hy) <- matrix.(c.hx).(c.hy);
+        matrix.(c.hx).(c.hy) <- Box 0;
+        move matrix (nextCoordinate c allyDir) (count-1) allyDir finalDir
+    in move matrix c count allyDir finalDir
