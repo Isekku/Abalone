@@ -34,7 +34,7 @@ let rec addAllPlayerBoxInLine array j box =
   else (
     match array.(j) with
     |Null -> addAllPlayerBoxInLine array (j+1) box
-    |Box a -> array.(j) <- box; addAllPlayerBoxInLine array (j+1) box
+    |Box _ -> array.(j) <- box; addAllPlayerBoxInLine array (j+1) box
   )
 
 let rec addPartialPlayerBoxInLine array j box start=
