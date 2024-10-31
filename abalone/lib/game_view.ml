@@ -28,5 +28,11 @@ let display view =
   in
   print_board view.board;
   match view.player with 
-    |Bot -> Printf.printf "Joueur : BOT "
-    |Player number -> Printf.printf "Joueur : %d" number
+    |Bot pawns -> Printf.printf "Joueur : BOT \n"; Printf.printf "Pions restant : %d" pawns
+    |Player (number,pawns) -> Printf.printf "Joueur : %d" number; Printf.printf "Pions restant : %d" pawns
+  
+
+
+
+
+
