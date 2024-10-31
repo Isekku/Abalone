@@ -30,9 +30,3 @@ let display view =
   match view.player with 
     |Bot -> Printf.printf "Joueur : BOT "
     |Player number -> Printf.printf "Joueur : %d" number
-  
-
-
-
-
-
