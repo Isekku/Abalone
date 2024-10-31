@@ -4,4 +4,4 @@ open Abalone.Game_view
 
 let matrix = init
 
-let () = display ({board = matrix; player = Player 1})
+let () = display ({playerBoard = matrix; player = Player (1,0)})

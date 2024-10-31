@@ -3,29 +3,47 @@ open Board
 
 (* Player (number,pawns) | Bot pawns *)
 type player = Player of int*int | Bot of int
-type play = Push of int*int*direction | Move of int*int*int*direction*direction 
-type player = Player of int | Bot
-type play = Push of {coord : coordinate; dir : direction} | Pull of {coord : coordinate; numb : int; allyDir : direction; finalDir : direction}
+type play = Push of {coord : coordinate; dir : direction} | Pull of {coord : coordinate; count : int; allyDir : direction; finalDir : direction}
 type error = IllegalMove of string | BadCoordinate of string
 
 type game_state = {
-  board : box array array;
+  gameBoard : box array array;
   players : player * player
 }
 type game_view  = {
-  board : box array array;
+  playerBoard : box array array;
   player : player
 }
-
 
 type outcome = Next of game_state
             |Error of error
             |Endgame of player
 
+(** Permet d'incrémenter le point d'un joueur en particulier s'il est présent dans un couple de joueurs
+    @param players La liste des joueurs.
+    @param player Le joueur auquel on veut incrémenter d'un point son score.
+    @return Le nouveau couple de joueurs avec les points incrémenté si besoin.
+*)
+let incrementPoint players player =
+  match players with
+  |(a,b) when a = player ->
+    (
+      match player with
+        |Bot c -> (Bot (c+1), b)
+        |Player (c,d) -> (Player (c, d+1), b)
+    )
+  |(a,b) when b = player ->
+    (
+      match player with
+        |Bot c -> (a , Bot (c+1))
+        |Player (c,d) -> (a, Player (c, d+1))
+    )
+  |_ -> players
+
 (*Fonctions permettant de réaliser un pull*)
 
 (** Permet de vérifier si on peut effectuer un 'push' depuis la coordonnée actuelle.
-    @param matrix La matrice représentant le jeu
+    @param state L'état du jeu (contenant le plateau de jeu et les joueurs)
     @param c Les coordonnées du point actuel.
     @param direction La direction vers lequel on veut réaliser le 'push'
     @param countAlly Accumulateur permettant de compter le nombre d'allié.
@@ -33,40 +51,53 @@ type outcome = Next of game_state
     @param playerNumber Valeur représentant le joueur actuel.
     @return Un boolean permettant de savoir si on peut effecteur le 'push'.
 *)
-let rec canPush matrix c direction countAlly countEnnemy playerNumber =
-  if not (isValid c matrix) && not (isOutOfBoard c matrix) then false else
-    if isOutOfBoard c matrix then 
+let rec canPush state c direction countAlly countEnnemy playerNumber =
+  if not (isValid c state.gameBoard) && not (isOutOfBoard c state.gameBoard) then false else
+    if isOutOfBoard c state.gameBoard then 
       if countEnnemy = 0 then false else
         if countAlly > 0 && countAlly > countEnnemy then true
         else false
     else
-    match (matrix.(c.hx).(c.hy)) with
+    match (state.gameBoard.(c.hx).(c.hy)) with
     |Box 0 -> if (countAlly <= 3 && ((countAlly = 0 && countEnnemy = 0) || countAlly > countEnnemy)) then true else false
-    |Box a when a = playerNumber -> if countEnnemy > 0 then false else (true && canPush matrix (nextCoordinate c direction) direction (countAlly + 1) countEnnemy playerNumber)
-    |_ -> true && canPush matrix (nextCoordinate c direction) direction countAlly (countEnnemy+1) playerNumber
+    |Box a when a = playerNumber -> if countEnnemy > 0 then false else (true && canPush state (nextCoordinate c direction) direction (countAlly + 1) countEnnemy playerNumber)
+    |_ -> true && canPush state (nextCoordinate c direction) direction countAlly (countEnnemy+1) playerNumber
 
 (** Permet de réaliser un 'push' si possible depuis la coordonnée actuelle.
-    @param matrix La matrice représentant le jeu
-    @param c Les coordonnées du point actuel.
-    @param direction La direction vers lequel on veut réaliser le 'push'
-    @param playerNumber Valeur représentant le joueur actuel.
+    @param player Le joueur actuel
+    @param play Le coup réaliser par le joueur actuelle
+    @param state L'état actuelle de notre jeu (contenant le plateau de jeu et les joueurs)
     @return Un outcome retournant soit l'état de notre matrice si le 'push' à pu se réaliser avec succès et une erreur sinon.
 *)
-let makePush matrix c direction playerNumber = 
-  if not (canPush matrix c direction 0 0 playerNumber) then Error (IllegalMove "Il est interdit de faire ce coup")
-  else 
-    let rec move matrix c direction current =
-      if isOutOfBoard c matrix then Next {board = matrix}
+let makePush player play state = 
+  match play with
+  | Pull _ -> Error (IllegalMove "Erreur code : Essayer de faire un pull avec un push")
+  | Push a ->
+      let can_push =
+        match player with
+        | Bot _ -> canPush state a.coord a.dir 0 0 3
+        | Player (b, _) -> canPush state a.coord a.dir 0 0 b
+      in
+      if not can_push then 
+        Error (IllegalMove "Il est interdit de faire ce coup")
       else
-        let temp = matrix.(c.hx).(c.hy) in
-        matrix.(c.hx).(c.hy) <- current;
-        if temp = Box 0 then Next {board = matrix} else move matrix (nextCoordinate c direction) direction temp;
-    in move matrix c direction Null
+        let rec move matrix c direction current =
+          if isOutOfBoard c matrix then 
+            Next { gameBoard = matrix; players = incrementPoint state.players player }
+          else
+            let temp = matrix.(c.hx).(c.hy) in
+            matrix.(c.hx).(c.hy) <- current;
+            if temp = Box 0 then 
+              Next { gameBoard = matrix; players = state.players }
+            else 
+              move matrix (nextCoordinate c direction) direction temp
+        in
+        move state.gameBoard a.coord a.dir Null
 
 (*Fonctions permettant de réaliser un push*)
 
 (** Permet de vérifier si on peut effectuer un 'pull' depuis la coordonnée actuelle.
-    @param matrix La matrice représentant le jeu
+    @param state L'état actuelle de notre jeu (contenant le plateau de jeu et les joueurs)
     @param c Les coordonnées du point actuel.
     @param count Le nombre de pion qu'on veut bouger
     @param allyDir La direction vers lequel se trouve les pions alliés.
@@ -74,35 +105,43 @@ let makePush matrix c direction playerNumber =
     @param playerNumber Valeur représentant le joueur actuel.
     @return Un boolean permettant de savoir si on peut effecteur le 'pull'.
 *)
-let rec canPull matrix c count allyDir finalDir playerNumber=
-  match matrix.(c.hx).(c.hy) with
+let rec canPull state c count allyDir finalDir playerNumber =
+  match state.gameBoard.(c.hx).(c.hy) with
   |Null -> false
   |Box a when a != playerNumber -> false
   |_ -> 
     if count = 0 then true else
       let newPos = nextCoordinate c finalDir in
-      if not (isValid c matrix) && not (isOutOfBoard c matrix) then false else
-        match matrix.(newPos.hx).(newPos.hy) with
-        |Box 0 -> true && canPull matrix (nextCoordinate c allyDir) (count-1) allyDir finalDir playerNumber
+      if not (isValid c state.gameBoard) && not (isOutOfBoard c state.gameBoard) then false else
+        match state.gameBoard.(newPos.hx).(newPos.hy) with
+        |Box 0 -> true && canPull state (nextCoordinate c allyDir) (count-1) allyDir finalDir playerNumber
         |_ -> false
 
-(** Permet de réaliser un 'pull' si possible depuis la coordonnée actuelle.
-    @param matrix La matrice représentant le jeu
-    @param c Les coordonnées du point actuel.
-    @param direction La direction vers lequel on veut réaliser le 'pull'
-    @param playerNumber Valeur représentant le joueur actuel.
-    @return Un outcome retournant soit l'état de notre matrice si le 'pull' à pu se réaliser avec succès et une erreur sinon.
+(** Permet de réaliser un 'push' si possible depuis la coordonnée actuelle.
+    @param player Le joueur actuel
+    @param play Le coup réaliser par le joueur actuelle
+    @param state L'état actuelle de notre jeu (contenant le plateau de jeu et les joueurs)
+    @return Un outcome retournant soit l'état de notre matrice si le 'push' à pu se réaliser avec succès et une erreur sinon.
 *)
-let makePull matrix c count allyDir finalDir playerNumber =
-  if not (canPull matrix c count allyDir finalDir playerNumber) then Error (IllegalMove "Il est interdit de faire ce coup")
-  else
-    let rec move matrix c count allyDir finalDir =
-      if count = 0 then Next {board = matrix} else
-        let newPos = nextCoordinate c finalDir in
-        matrix.(newPos.hx).(newPos.hy) <- matrix.(c.hx).(c.hy);
-        matrix.(c.hx).(c.hy) <- Box 0;
-        move matrix (nextCoordinate c allyDir) (count-1) allyDir finalDir
-    in move matrix c count allyDir finalDir
+let makePull player play state =
+  match play with
+  |Push _ -> Error(IllegalMove "Erreur code : Essayer de faire un push avec un pull")
+  |Pull a ->
+    let can_pull =
+      match player with
+      |Bot _ -> canPull state a.coord a.count a.allyDir a.finalDir 3
+      |Player (b, _) -> canPull state a.coord a.count a.allyDir a.finalDir b
+    in 
+    if not can_pull then 
+      Error (IllegalMove "Il est interdit de faire ce coup")
+    else
+      let rec move matrix c count allyDir finalDir =
+        if count = 0 then Next {gameBoard = matrix; players = state.players} else
+          let newPos = nextCoordinate c finalDir in
+          matrix.(newPos.hx).(newPos.hy) <- matrix.(c.hx).(c.hy);
+          matrix.(c.hx).(c.hy) <- Box 0;
+          move matrix (nextCoordinate c allyDir) (count-1) allyDir finalDir
+      in move state.gameBoard a.coord a.count a.allyDir a.finalDir
 
 (*Probleme de typage obliger de preciser game state*)
 (*

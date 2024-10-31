@@ -26,7 +26,7 @@ let display view =
         print_newline ();print_newline () (* Saute 2 lignes par esthetisme *)
       ) board
   in
-  print_board view.board;
+  print_board view.playerBoard;
   match view.player with 
     |Bot pawns -> Printf.printf "Joueur : BOT \n"; Printf.printf "Pions restant : %d" pawns
     |Player (number,pawns) -> Printf.printf "Joueur : %d" number; Printf.printf "Pions restant : %d" pawns
