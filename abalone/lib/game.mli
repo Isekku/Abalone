@@ -2,7 +2,8 @@ open Board
 
 type direction = UpLeft | UpRight | Left | Right | DownLeft | DownRight 
 
-type player = Player of int | Bot
+(* Player (number,pawns) | Bot pawns *)
+type player = Player of int*int | Bot of int
 type play = Push of int*int*direction | Move of int*int*int*direction*direction 
 type error = IllegalMove of string | BadCoordinate of string
 
@@ -10,6 +11,7 @@ type error = IllegalMove of string | BadCoordinate of string
 
 type game_state = {
   board : box array array;
+  players : player * player
 }
 type game_view  = {
   board : box array array;
