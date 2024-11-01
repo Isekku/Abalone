@@ -40,6 +40,11 @@ let incrementPoint players player =
     )
   |_ -> players
 
+let switchView state player =
+  match state.players with
+  |(a,b) when a = player -> {playerBoard = state.gameBoard; player = b}
+  |(a,b) when b = player -> {playerBoard = state.gameBoard; player = a}
+  |_ -> {playerBoard = state.gameBoard; player = player}
 (*Fonctions permettant de réaliser un pull*)
 
 (** Permet de vérifier si on peut effectuer un 'push' depuis la coordonnée actuelle.
@@ -52,6 +57,7 @@ let incrementPoint players player =
     @return Un boolean permettant de savoir si on peut effecteur le 'push'.
 *)
 let rec canPush state c direction countAlly countEnnemy playerNumber =
+  Printf.printf "(%d, %d)\n" c.hx c.hy;
   if not (isValid c state.gameBoard) && not (isOutOfBoard c state.gameBoard) then false else
     if isOutOfBoard c state.gameBoard then 
       if countEnnemy = 0 then false else
@@ -92,7 +98,7 @@ let makePush player play state =
             else 
               move matrix (nextCoordinate c direction) direction temp
         in
-        move state.gameBoard a.coord a.dir Null
+        move state.gameBoard a.coord a.dir (Box 0)
 
 (*Fonctions permettant de réaliser un push*)
 

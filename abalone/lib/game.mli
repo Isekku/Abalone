@@ -23,6 +23,7 @@ type outcome = Next of game_state
 (*=============TODO=============*)
 (*Bien definir les fonction (les changer d'endroits si necessaire)*)
 
+val switchView : game_state -> player -> game_view
 val makePush : player -> play -> game_state -> outcome
 val makePull : player -> play -> game_state -> outcome
 

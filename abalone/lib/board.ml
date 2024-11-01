@@ -22,6 +22,25 @@ let isOutOfBoard c matrix =
           if c.hy = -1 && c.hx >= 0 then true else
             false
 
+
+let stringToCoordinate s =
+  if String.length s != 2 then None else
+    (
+    let first = Char.code (String.get s 0) in if (first - Char.code '0' < 0 || first - Char.code '0' > 9) then None else
+      let second = Char.code (String.get s 1) in if (second - Char.code '0' < 0 || second - Char.code '0'> 9) then None else
+        Some ({hx = (first - Char.code '0'); hy = (second - Char.code '0')})
+    )
+
+
+let stringToDirection s =
+  match s with
+  |"1" -> Some UpLeft
+  |"2" -> Some UpRight
+  |"3" -> Some Left
+  |"4" -> Some Right
+  |"5" -> Some DownLeft
+  |"6" -> Some DownRight
+  |_ -> None
 (*Fonction permettant d'ajouteer les Null dans un tableau*)
 
 (** Fonction permettant d'ajouter un certains nombre de nombre de Null dans une liste
@@ -127,10 +146,10 @@ let nextCoordinate c direction =
 (** Fonction permettant d'initaliser le plateau de jeu
     @return Le plateau de jeu initialisé.
 *)
-let init = 
+let init value= 
   let matrix = make_matrix 9 9 (Box 0) in
   addFirst 4 0 matrix;
   addLast 4 8 matrix;
-  initPlayerBox 3 matrix 0 (Box 1) (+) 4;
-  initPlayerBox 3 matrix 8 (Box 2) (-) 2;
+  initPlayerBox 3 matrix 8 (Box 1) (-) 2;
+  if value = "1" then initPlayerBox 3 matrix 0 (Box 2) (+) 4 else initPlayerBox 3 matrix 0 (Box 3) (+) 4;
   matrix

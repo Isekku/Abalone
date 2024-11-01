@@ -5,7 +5,10 @@ type direction = UpLeft | UpRight | Left | Right | DownLeft | DownRight
 val matrixToHexa : int -> int -> coordinate
 val hexaToMatrix : coordinate -> int * int 
 
-val init : box array array
+val stringToCoordinate : string -> coordinate option
+val stringToDirection : string -> direction option
+
+val init : string -> box array array
 
 val nextCoordinate : coordinate -> direction -> coordinate
 
