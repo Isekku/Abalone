@@ -7,7 +7,8 @@ type error = IllegalMove of string | BadCoordinate of string
 
 type game_state = {
   gameBoard : box array array;
-  players : player * player
+  players : player * player;
+  round : int
 }
 type game_view  = {
   playerBoard : box array array;
