@@ -11,17 +11,31 @@ let null_space (row) =
   in aux_null_space row 0
 
 
+  let printBoxPlayer player = 
+    match player with 
+    | 1 -> Printf.printf "\x1b[34m %d \x1b[0m " player  
+    | 2 -> Printf.printf "\x1b[32m %d \x1b[0m " player  
+    | _ -> Printf.printf " .  "  
+  
+
 (*In: view 
 Out: Unit, affiche dans le terminal le plateau *)
 let display view = 
+  print_newline ();
+  print_newline ();
   let print_board (board : box array array) : unit =
-    Array.iter (fun row  -> 
+    Printf.printf "     A B C D E F G H I J K L M N O P Q";
+    print_newline ();
+    print_newline ();
+
+    Array.iteri (fun rowCount row  -> 
+        Printf.printf " %d  " rowCount ;
         null_space row; (*Espace pour creer la forme hexagonale*)
+        
         Array.iter (fun elem -> 
             match elem with 
             | Null ->  () (*N'affiche rien si ce n'est pas une case du jeu*)
-            | Box 0 -> Printf.printf " .  "   (* Affiche . si Box 0 (car vide )*)
-            | Box player -> Printf.printf " %d  " player  (* Affiche le numéro du joueur *)
+            | Box player -> printBoxPlayer player
           ) row;
         print_newline ();print_newline () (* Saute 2 lignes par esthetisme *)
       ) board
