@@ -32,6 +32,23 @@ let stringToCoordinate s =
         Some ({hx = (first - Char.code '0'); hy = (second - Char.code '0')})
     )
 
+(*
+let stringToCoordinate s =
+  if s = "9" then failwith "Retour au menu principal" else
+    if String.length s != 2 then None else
+      let first = String.get s 0 in if not (s >= 'A' && s <= 'I') then None else
+        let second = Char.code (String.get s 1) in if (second - Char.code '0' < 0 || second - Char.code '0'> 9) then None else
+          let offset c = (
+            match c with
+            |"A" -> 4
+            |"B" -> 3
+            |"C" -> 2
+            |"D" -> 1
+            |_ -> 0
+          ) 
+          in
+            Some {hx = (Char.code first - Char.code 'A' + offset first); hy = (second - Char.code '0')}
+*)
 
 let stringToDirection s =
   match s with
