@@ -72,8 +72,8 @@ let numberText view =
 let rec makeState () =
   print_string "Comment souhaitez-vous jouer au jeu ?\n(1) Co-op (2) Bot : ";
   let value = read_line () in
-  if value = "1" then {gameBoard = init value; players = ((Player (1, 0)), (Player (2, 0)))}
-  else if value = "2" then {gameBoard = init value; players = ((Player (1, 0)), Bot 0)}
+  if value = "1" then {gameBoard = init value; players = ((Player (1, 0)), (Player (2, 0))); round = 0}
+  else if value = "2" then {gameBoard = init value; players = ((Player (1, 0)), Bot 0); round = 0}
   else (
     clear ();
     print_endline errorValue;
@@ -190,4 +190,4 @@ let () =
   let (a,_) = state.players in
   let view = {playerBoard = state.gameBoard; player = a} in
 
-  mainMenu state view
+  cleanAndThrowBack state view;

@@ -8,7 +8,8 @@ type error = IllegalMove of string | BadCoordinate of string
 
 type game_state = {
   gameBoard : box array array;
-  players : player * player
+  players : player * player;
+  round : int
 }
 type game_view  = {
   playerBoard : box array array;
@@ -93,12 +94,12 @@ let makePush player play state =
       else
         let rec move matrix c direction current =
           if isOutOfBoard c matrix then 
-            Next { gameBoard = matrix; players = incrementPoint state.players player }
+            Next { gameBoard = matrix; players = incrementPoint state.players player ; round = state.round}
           else
             let temp = matrix.(c.hx).(c.hy) in
             matrix.(c.hx).(c.hy) <- current;
             if temp = Box 0 then 
-              Next { gameBoard = matrix; players = state.players }
+              Next { gameBoard = matrix; players = state.players ; round = state.round}
             else 
               move matrix (nextCoordinate c direction) direction temp
         in
@@ -146,12 +147,39 @@ let makePull player play state =
       Error (IllegalMove "Il est interdit de faire ce coup")
     else
       let rec move matrix c count allyDir finalDir =
-        if count = 0 then Next {gameBoard = matrix; players = state.players} else
+        if count = 0 then Next {gameBoard = matrix; players = state.players; round = state.round} else
           let newPos = nextCoordinate c finalDir in
           matrix.(newPos.hx).(newPos.hy) <- matrix.(c.hx).(c.hy);
           matrix.(c.hx).(c.hy) <- Box 0;
           move matrix (nextCoordinate c allyDir) (count-1) allyDir finalDir
       in move state.gameBoard a.coord a.count a.allyDir a.finalDir
+
+(*
+(** Donne le nombre de pionts restants d'un joueurs 
+    @param player
+    @return int (Nombre de pions)
+
+**)
+let remainingPawns player =
+  match player with 
+    |Bot pawns -> pawns
+    |Player (_,pawns) -> pawns    
+
+(** Verifie si la partie est fini 
+    @param game_state
+    @param int 
+    @return outcome (Le joueur gagnant ou le prochain etat de jeu)
+
+**)    
+let isGameOver state maxround =
+  let (p1,p2) = state.players in
+  if state.round > maxround then  
+      (if remainingPawns p1 > remainingPawns p2 then Endgame p1 
+      else Endgame p2 )
+  else if remainingPawns p1 = 0 then Endgame p2 
+  else if remainingPawns p2 = 0 then Endgame p1 
+  else Next state      
+*)
 
 (*Probleme de typage obliger de preciser game state*)
 (*
