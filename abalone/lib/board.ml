@@ -47,7 +47,7 @@ let stringToCoordinate s =
             |_ -> 0
           ) 
           in
-            Some {hx = (Char.code first - Char.code 'A' + offset first); hy = (second - Char.code '0')}
+            Some {hx = (Char.code first - Char.code 'A' + offset first); hy = (second - Char.code '0' - 1)}
 *)
 
 let stringToDirection s =
