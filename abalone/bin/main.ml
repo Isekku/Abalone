@@ -66,6 +66,25 @@ let numberText view =
   |"9" -> failwith "Retour au menu principal"
   |_ -> None
 
+
+let endGameMessage player =
+  clear();
+  match player with
+  |Bot _ ->(
+    print_string "Vous avez perdu :(";
+    exit 0;
+  )
+  |Player (a,_) -> (
+    print_string ("Le joueur " ^ (string_of_int a) ^ " a gagné la partie !");
+    exit 0;
+  )
+
+
+let incrementScore state player =
+  match state.players with
+  |(a,_) when a = player -> {gameBoard = state.gameBoard; players = state.players; round = state.round + 1}
+  |_ -> state
+
 (**Fonction permettant d'avoir l'état du jeu en fonction de si le jeu sera joué en mode coop ou avec un bot grâce à l'entrée de l'utilisateur (via le terminal).
   @return L'état du jeu si l'entrée de l'utilisateur est valide et la fonction elle-même sinon.
 *)
@@ -105,9 +124,11 @@ let rec mainMenu state view =
             |Error _ -> errorState state view errorValue
             |Next s -> (
               clear();
-              mainMenu s (switchView s view.player);
+              let newView = switchView s view.player in
+              let newState = incrementScore s newView.player in
+              mainMenu newState newView;
             )
-            |Endgame _ -> cleanAndThrowBack state view (*Gestion de la fin de partie*)
+            |Endgame p -> endGameMessage p
           )
         )
         with
@@ -141,9 +162,11 @@ let rec mainMenu state view =
                     |Error _ -> errorState state view errorValue
                     |Next s -> (
                       clear();
-                      mainMenu s (switchView s view.player);
+                      let newView = switchView s view.player in
+                      let newState = incrementScore s newView.player in
+                      mainMenu newState newView;
                     )
-                    |Endgame _ -> cleanAndThrowBack state view (*Gestion de la fin de partie*)
+                    |Endgame p -> endGameMessage p
                   )
                 )
                 with

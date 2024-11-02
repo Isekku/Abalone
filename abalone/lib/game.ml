@@ -51,6 +51,33 @@ let switchView state player =
   |(a,b) when a = player -> {playerBoard = state.gameBoard; player = b}
   |(a,b) when b = player -> {playerBoard = state.gameBoard; player = a}
   |_ -> {playerBoard = state.gameBoard; player = player}
+
+(** Donne le nombre de pions restants d'un joueurs 
+    @param player
+    @return int (Nombre de pions)
+
+**)
+let remainingPawns player =
+  match player with 
+    |Bot pawns -> pawns
+    |Player (_,pawns) -> pawns    
+
+(** Verifie si la partie est fini 
+    @param game_state
+    @param int 
+    @return outcome (Le joueur gagnant ou le prochain etat de jeu)
+
+**)    
+let isGameOver state maxround =
+  let (p1,p2) = state.players in
+  if state.round > maxround then  
+      (if remainingPawns p1 > remainingPawns p2 then Endgame p1 
+      else Endgame p2 )
+  else if remainingPawns p1 = 0 then Endgame p2 
+  else if remainingPawns p2 = 0 then Endgame p1 
+  else Next state      
+
+
 (*Fonctions permettant de réaliser un pull*)
 
 (** Permet de vérifier si on peut effectuer un 'push' depuis la coordonnée actuelle.
@@ -94,12 +121,12 @@ let makePush player play state =
       else
         let rec move matrix c direction current =
           if isOutOfBoard c matrix then 
-            Next { gameBoard = matrix; players = incrementPoint state.players player ; round = state.round}
+            isGameOver { gameBoard = matrix; players = incrementPoint state.players player ; round = state.round} 20
           else
             let temp = matrix.(c.hx).(c.hy) in
             matrix.(c.hx).(c.hy) <- current;
             if temp = Box 0 then 
-              Next { gameBoard = matrix; players = state.players ; round = state.round}
+              isGameOver { gameBoard = matrix; players = state.players ; round = state.round} 20
             else 
               move matrix (nextCoordinate c direction) direction temp
         in
@@ -147,39 +174,13 @@ let makePull player play state =
       Error (IllegalMove "Il est interdit de faire ce coup")
     else
       let rec move matrix c count allyDir finalDir =
-        if count = 0 then Next {gameBoard = matrix; players = state.players; round = state.round} else
+        if count = 0 then isGameOver {gameBoard = matrix; players = state.players; round = state.round} 20 else
           let newPos = nextCoordinate c finalDir in
           matrix.(newPos.hx).(newPos.hy) <- matrix.(c.hx).(c.hy);
           matrix.(c.hx).(c.hy) <- Box 0;
           move matrix (nextCoordinate c allyDir) (count-1) allyDir finalDir
       in move state.gameBoard a.coord a.count a.allyDir a.finalDir
 
-(*
-(** Donne le nombre de pionts restants d'un joueurs 
-    @param player
-    @return int (Nombre de pions)
-
-**)
-let remainingPawns player =
-  match player with 
-    |Bot pawns -> pawns
-    |Player (_,pawns) -> pawns    
-
-(** Verifie si la partie est fini 
-    @param game_state
-    @param int 
-    @return outcome (Le joueur gagnant ou le prochain etat de jeu)
-
-**)    
-let isGameOver state maxround =
-  let (p1,p2) = state.players in
-  if state.round > maxround then  
-      (if remainingPawns p1 > remainingPawns p2 then Endgame p1 
-      else Endgame p2 )
-  else if remainingPawns p1 = 0 then Endgame p2 
-  else if remainingPawns p2 = 0 then Endgame p1 
-  else Next state      
-*)
 
 (*Probleme de typage obliger de preciser game state*)
 (*
