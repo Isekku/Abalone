@@ -24,12 +24,11 @@ let display view =
   print_newline ();
   print_newline ();
   let print_board (board : box array array) : unit =
-    Printf.printf "     A B C D E F G H I J K L M N O P Q";
-    print_newline ();
     print_newline ();
 
     Array.iteri (fun rowCount row  -> 
-        Printf.printf " %d  " rowCount ;
+      let letter = Char.chr (rowCount + Char.code 'A') in
+        Printf.printf " %c  " letter;
         null_space row; (*Espace pour creer la forme hexagonale*)
         
         Array.iter (fun elem -> 
@@ -43,7 +42,7 @@ let display view =
   print_board view.playerBoard;
   match view.player with 
     |Bot pawns -> Printf.printf "Joueur : BOT \n"; Printf.printf "Pions restant : %d" pawns
-    |Player (number,pawns) -> Printf.printf "Joueur : %d" number; Printf.printf "Pions restant : %d" pawns
+    |Player (number,pawns) -> Printf.printf "Joueur : %d\n" number; Printf.printf "Pions restant : %d" pawns
   
 
 
