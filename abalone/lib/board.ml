@@ -8,12 +8,23 @@ let matrixToHexa x y = {hx = x ; hy = y}
 
 let hexaToMatrix coord = (coord.hx,coord.hy)
 
+(**Fonction permettant de savoir si la coordonnée fourni est valide.
+  @param c Coordonnée étudié.
+  @param matrix Plateau de jeu.
+  @return Booléen permettant de savoir si la coordonnée est valide.
+*)
 let isValid c matrix =
   try
     let content = (matrix.(c.hx).(c.hy)) in if content = Null then false else true
   with
   |_ -> false
 
+
+(**Fonction permettant de savoir si la coordonnée fourni représente bien une coordonnée représentant une sortie de tableau (donc avec un décalage de 1 du plateau)
+  @param c Coordonnée étudié.
+  @matrix Plateau de jeu.
+  @return Booléen permettant de savoir si la coordonnée fourni représente une sortie de tableau
+*)
 let isOutOfBoard c matrix =
   try
     if matrix.(c.hx).(c.hy) = Null then true else false
@@ -22,6 +33,41 @@ let isOutOfBoard c matrix =
           if c.hy = -1 && c.hx >= 0 then true else
             false
 
+
+(**Fonction permettant d'avoir une coordonnée en fonction d'un string.
+  @param s String représentant une coordonnée.
+  @return Coordonnées si le String représente bien des coordonnées et None sinon.
+*)
+let stringToCoordinate s =
+  if s = "9" then failwith "Retour au menu principal" else
+    if String.length s != 2 then None else
+      let first = String.get s 0 in if not (first >= 'A' && first <= 'I') then None else
+        let second = Char.code (String.get s 1) in if (second - Char.code '0' < 0 || second - Char.code '0'> 9) then None else
+          let offset c = (
+            match c with
+            |'A' -> 4
+            |'B' -> 3
+            |'C' -> 2
+            |'D' -> 1
+            |_ -> 0
+          ) 
+          in
+            Some {hx = (Char.code first - Char.code 'A'); hy = (second - Char.code '0' - 1 + offset first)}
+
+(**Fonction permettant d'avoir une direction en fonction d'un string.
+  @param s String représentant des coordonnées.
+  @return Direction si le String représente bien une direction et None sinon.
+*)
+let stringToDirection s =
+  match s with
+  |"1" -> Some UpLeft
+  |"2" -> Some UpRight
+  |"3" -> Some Left
+  |"4" -> Some Right
+  |"5" -> Some DownLeft
+  |"6" -> Some DownRight
+  |"9" -> failwith "Retour au menu principal"
+  |_ -> None
 (*Fonction permettant d'ajouteer les Null dans un tableau*)
 
 (** Fonction permettant d'ajouter un certains nombre de nombre de Null dans une liste
@@ -117,20 +163,20 @@ let rec initPlayerBox count matrix i box f start =
 let nextCoordinate c direction =
   match direction with
   |UpLeft -> {hx = c.hx-1; hy = c.hy}
-  |UpRight -> {hx = c.hx-1; hy = c.hy-1}
+  |UpRight -> {hx = c.hx-1; hy = c.hy+1}
   |Left -> {hx = c.hx; hy = c.hy-1}
   |Right -> {hx = c.hx; hy = c.hy+1}
-  |DownLeft -> {hx = c.hx+1; hy = c.hy+1}
+  |DownLeft -> {hx = c.hx+1; hy = c.hy-1}
   |DownRight -> {hx = c.hx+1; hy = c.hy}
 
 (*Autres*)
 (** Fonction permettant d'initaliser le plateau de jeu
     @return Le plateau de jeu initialisé.
 *)
-let init = 
+let init value= 
   let matrix = make_matrix 9 9 (Box 0) in
   addFirst 4 0 matrix;
   addLast 4 8 matrix;
-  initPlayerBox 3 matrix 0 (Box 1) (+) 4;
-  initPlayerBox 3 matrix 8 (Box 2) (-) 2;
+  initPlayerBox 3 matrix 8 (Box 1) (-) 2;
+  if value = "1" then initPlayerBox 3 matrix 0 (Box 2) (+) 4 else initPlayerBox 3 matrix 0 (Box 3) (+) 4;
   matrix

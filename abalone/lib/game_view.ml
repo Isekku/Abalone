@@ -15,6 +15,7 @@ let null_space (row) =
     match player with 
     | 1 -> Printf.printf "\x1b[34m %d \x1b[0m " player  
     | 2 -> Printf.printf "\x1b[32m %d \x1b[0m " player  
+    | 3 -> Printf.printf "\x1b[33m %d \x1b[0m " player
     | _ -> Printf.printf " .  "  
   
 
@@ -41,8 +42,8 @@ let display view =
   in
   print_board view.playerBoard;
   match view.player with 
-    |Bot pawns -> Printf.printf "Joueur : BOT \n"; Printf.printf "Pions restant : %d" pawns
-    |Player (number,pawns) -> Printf.printf "Joueur : %d\n" number; Printf.printf "Pions restant : %d" pawns
+    |Bot pawns -> Printf.printf "Joueur : BOT; "; Printf.printf "Pions restant : %d\n" pawns
+    |Player (number,pawns) -> Printf.printf "Joueur : %d; " number; Printf.printf "Pions restant : %d\n" pawns
   
 
 

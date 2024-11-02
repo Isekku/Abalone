@@ -20,32 +20,69 @@ type outcome = Next of game_state
             |Error of error
             |Endgame of player
 
-(** Permet d'incrémenter le point d'un joueur en particulier s'il est présent dans un couple de joueurs
+(** Permet de décrémenter le point d'un joueur en particulier s'il est présent dans un couple de joueurs
     @param players La liste des joueurs.
     @param player Le joueur auquel on veut incrémenter d'un point son score.
     @return Le nouveau couple de joueurs avec les points incrémenté si besoin.
 *)
-let incrementPoint players player =
+let decrementPoint players player =
   match players with
   |(a,b) when a = player ->
     (
-      match player with
-        |Bot c -> (Bot (c+1), b)
-        |Player (c,d) -> (Player (c, d+1), b)
+      match b with
+        |Bot c -> (a, Bot (c-1))
+        |Player (c,d) -> (a, Player (c, d-1))
     )
   |(a,b) when b = player ->
     (
-      match player with
-        |Bot c -> (a , Bot (c+1))
-        |Player (c,d) -> (a, Player (c, d+1))
+      match a with
+        |Bot c -> (Bot (c-1) , b)
+        |Player (c,d) -> (Player (c, d-1), b)
     )
   |_ -> players
+
+(**Fonction permettant d'échanger le joueur actuel
+  @param state Etat du jeu actuel.
+  @param player Joueur actuel.
+  @return Le nouvel état du jeu avec le suivant si le joueur actuel se trouve dans l'état du jeu précédent et le même état sinon.
+*)
+let switchView state player =
+  match state.players with
+  |(a,b) when a = player -> {playerBoard = state.gameBoard; player = b}
+  |(a,b) when b = player -> {playerBoard = state.gameBoard; player = a}
+  |_ -> {playerBoard = state.gameBoard; player = player}
+
+(** Donne le nombre de pions restants d'un joueurs 
+    @param player
+    @return int (Nombre de pions)
+
+**)
+let remainingPawns player =
+  match player with 
+    |Bot pawns -> pawns
+    |Player (_,pawns) -> pawns    
+
+(** Verifie si la partie est fini 
+    @param game_state
+    @param int 
+    @return outcome (Le joueur gagnant ou le prochain etat de jeu)
+
+**)    
+let isGameOver state maxround =
+  let (p1,p2) = state.players in
+  if state.round > maxround then  
+      (if remainingPawns p1 > remainingPawns p2 then Endgame p1 
+      else Endgame p2 )
+  else if remainingPawns p1 = 0 then Endgame p2 
+  else if remainingPawns p2 = 0 then Endgame p1 
+  else Next state      
+
 
 (*Fonctions permettant de réaliser un pull*)
 
 (** Permet de vérifier si on peut effectuer un 'push' depuis la coordonnée actuelle.
     @param state L'état du jeu (contenant le plateau de jeu et les joueurs)
-    @param c Les coordonnées du point actuel.
+    @param c La coordonnée du point actuel.
     @param direction La direction vers lequel on veut réaliser le 'push'
     @param countAlly Accumulateur permettant de compter le nombre d'allié.
     @param countEnnemy Accumulateur permettant de compter le nombre d'ennemi.
@@ -80,20 +117,20 @@ let makePush player play state =
         | Player (b, _) -> canPush state a.coord a.dir 0 0 b
       in
       if not can_push then 
-        Error (IllegalMove "Il est interdit de faire ce coup")
+        Error (IllegalMove "Vous ne pouvez pas réaliser de push")
       else
         let rec move matrix c direction current =
           if isOutOfBoard c matrix then 
-            Next { gameBoard = matrix; players = incrementPoint state.players player ; round = state.round}
+            isGameOver { gameBoard = matrix; players = decrementPoint state.players player ; round = state.round} 20
           else
             let temp = matrix.(c.hx).(c.hy) in
             matrix.(c.hx).(c.hy) <- current;
             if temp = Box 0 then 
-              Next { gameBoard = matrix; players = state.players ; round = state.round}
+              isGameOver { gameBoard = matrix; players = state.players ; round = state.round} 20
             else 
               move matrix (nextCoordinate c direction) direction temp
         in
-        move state.gameBoard a.coord a.dir Null
+        move state.gameBoard a.coord a.dir (Box 0)
 
 (*Fonctions permettant de réaliser un push*)
 
@@ -107,11 +144,11 @@ let makePush player play state =
     @return Un boolean permettant de savoir si on peut effecteur le 'pull'.
 *)
 let rec canPull state c count allyDir finalDir playerNumber =
+  if count = 0 then true else
   match state.gameBoard.(c.hx).(c.hy) with
   |Null -> false
   |Box a when a != playerNumber -> false
   |_ -> 
-    if count = 0 then true else
       let newPos = nextCoordinate c finalDir in
       if not (isValid c state.gameBoard) && not (isOutOfBoard c state.gameBoard) then false else
         match state.gameBoard.(newPos.hx).(newPos.hy) with
@@ -137,39 +174,13 @@ let makePull player play state =
       Error (IllegalMove "Il est interdit de faire ce coup")
     else
       let rec move matrix c count allyDir finalDir =
-        if count = 0 then Next {gameBoard = matrix; players = state.players; round = state.round} else
+        if count = 0 then isGameOver {gameBoard = matrix; players = state.players; round = state.round} 20 else
           let newPos = nextCoordinate c finalDir in
           matrix.(newPos.hx).(newPos.hy) <- matrix.(c.hx).(c.hy);
           matrix.(c.hx).(c.hy) <- Box 0;
           move matrix (nextCoordinate c allyDir) (count-1) allyDir finalDir
       in move state.gameBoard a.coord a.count a.allyDir a.finalDir
 
-(*
-(** Donne le nombre de pionts restants d'un joueurs 
-    @param player
-    @return int (Nombre de pions)
-
-**)
-let remainingPawns player =
-  match player with 
-    |Bot pawns -> pawns
-    |Player (_,pawns) -> pawns    
-
-(** Verifie si la partie est fini 
-    @param game_state
-    @param int 
-    @return outcome (Le joueur gagnant ou le prochain etat de jeu)
-
-**)    
-let isGameOver state maxround =
-  let (p1,p2) = state.players in
-  if state.round > maxround then  
-      (if remainingPawns p1 > remainingPawns p2 then Endgame p1 
-      else Endgame p2 )
-  else if remainingPawns p1 = 0 then Endgame p2 
-  else if remainingPawns p2 = 0 then Endgame p1 
-  else Next state      
-*)
 
 (*Probleme de typage obliger de preciser game state*)
 (*
