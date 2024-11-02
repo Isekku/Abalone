@@ -67,6 +67,10 @@ let numberText view =
   |_ -> None
 
 
+(**Fonction permettant d'afficher le joueur gagnant de la parite. Elle ferme ensuite le programme.
+  @param player Le joueur gagnant.
+  @return L'affichage du joueur gagnant.
+*)
 let endGameMessage player =
   clear();
   match player with
@@ -80,6 +84,11 @@ let endGameMessage player =
   )
 
 
+(**Fonction permettant d'incrémmenté le score de l'état actuel si besoin.
+  @param state Etat du jeu actuel.
+  @param player Joueur actuel.
+  @return Etat du jeu avec le score incrémenté si nécessaire ou le même état sinon.
+*)
 let incrementScore state player =
   match state.players with
   |(a,_) when a = player -> {gameBoard = state.gameBoard; players = state.players; round = state.round + 1}

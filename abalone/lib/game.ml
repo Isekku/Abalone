@@ -20,7 +20,7 @@ type outcome = Next of game_state
             |Error of error
             |Endgame of player
 
-(** Permet d'incrémenter le point d'un joueur en particulier s'il est présent dans un couple de joueurs
+(** Permet de décrémenter le point d'un joueur en particulier s'il est présent dans un couple de joueurs
     @param players La liste des joueurs.
     @param player Le joueur auquel on veut incrémenter d'un point son score.
     @return Le nouveau couple de joueurs avec les points incrémenté si besoin.
@@ -82,7 +82,7 @@ let isGameOver state maxround =
 
 (** Permet de vérifier si on peut effectuer un 'push' depuis la coordonnée actuelle.
     @param state L'état du jeu (contenant le plateau de jeu et les joueurs)
-    @param c Les coordonnées du point actuel.
+    @param c La coordonnée du point actuel.
     @param direction La direction vers lequel on veut réaliser le 'push'
     @param countAlly Accumulateur permettant de compter le nombre d'allié.
     @param countEnnemy Accumulateur permettant de compter le nombre d'ennemi.
