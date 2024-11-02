@@ -25,19 +25,19 @@ type outcome = Next of game_state
     @param player Le joueur auquel on veut incrémenter d'un point son score.
     @return Le nouveau couple de joueurs avec les points incrémenté si besoin.
 *)
-let incrementPoint players player =
+let decrementPoint players player =
   match players with
   |(a,b) when a = player ->
     (
-      match player with
-        |Bot c -> (Bot (c+1), b)
-        |Player (c,d) -> (Player (c, d+1), b)
+      match b with
+        |Bot c -> (a, Bot (c-1))
+        |Player (c,d) -> (a, Player (c, d-1))
     )
   |(a,b) when b = player ->
     (
-      match player with
-        |Bot c -> (a , Bot (c+1))
-        |Player (c,d) -> (a, Player (c, d+1))
+      match a with
+        |Bot c -> (Bot (c-1) , b)
+        |Player (c,d) -> (Player (c, d-1), b)
     )
   |_ -> players
 
@@ -121,7 +121,7 @@ let makePush player play state =
       else
         let rec move matrix c direction current =
           if isOutOfBoard c matrix then 
-            isGameOver { gameBoard = matrix; players = incrementPoint state.players player ; round = state.round} 20
+            isGameOver { gameBoard = matrix; players = decrementPoint state.players player ; round = state.round} 20
           else
             let temp = matrix.(c.hx).(c.hy) in
             matrix.(c.hx).(c.hy) <- current;

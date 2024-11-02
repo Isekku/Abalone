@@ -40,30 +40,19 @@ let isOutOfBoard c matrix =
 *)
 let stringToCoordinate s =
   if s = "9" then failwith "Retour au menu principal" else
-  if String.length s != 2 then None else
-    (
-    let first = Char.code (String.get s 0) in if (first - Char.code '0' < 0 || first - Char.code '0' > 9) then None else
-      let second = Char.code (String.get s 1) in if (second - Char.code '0' < 0 || second - Char.code '0'> 9) then None else
-        Some ({hx = (first - Char.code '0'); hy = (second - Char.code '0')})
-    )
-
-(*
-let stringToCoordinate s =
-  if s = "9" then failwith "Retour au menu principal" else
     if String.length s != 2 then None else
-      let first = String.get s 0 in if not (s >= 'A' && s <= 'I') then None else
+      let first = String.get s 0 in if not (first >= 'A' && first <= 'I') then None else
         let second = Char.code (String.get s 1) in if (second - Char.code '0' < 0 || second - Char.code '0'> 9) then None else
           let offset c = (
             match c with
-            |"A" -> 4
-            |"B" -> 3
-            |"C" -> 2
-            |"D" -> 1
+            |'A' -> 4
+            |'B' -> 3
+            |'C' -> 2
+            |'D' -> 1
             |_ -> 0
           ) 
           in
-            Some {hx = (Char.code first - Char.code 'A' + offset first); hy = (second - Char.code '0' - 1)}
-*)
+            Some {hx = (Char.code first - Char.code 'A'); hy = (second - Char.code '0' - 1 + offset first)}
 
 (**Fonction permettant d'avoir une direction en fonction d'un string.
   @param s String représentant des coordonnées.
@@ -174,10 +163,10 @@ let rec initPlayerBox count matrix i box f start =
 let nextCoordinate c direction =
   match direction with
   |UpLeft -> {hx = c.hx-1; hy = c.hy}
-  |UpRight -> {hx = c.hx-1; hy = c.hy-1}
+  |UpRight -> {hx = c.hx-1; hy = c.hy+1}
   |Left -> {hx = c.hx; hy = c.hy-1}
   |Right -> {hx = c.hx; hy = c.hy+1}
-  |DownLeft -> {hx = c.hx+1; hy = c.hy+1}
+  |DownLeft -> {hx = c.hx+1; hy = c.hy-1}
   |DownRight -> {hx = c.hx+1; hy = c.hy}
 
 (*Autres*)

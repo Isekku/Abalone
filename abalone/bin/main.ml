@@ -91,8 +91,8 @@ let incrementScore state player =
 let rec makeState () =
   print_string "Comment souhaitez-vous jouer au jeu ?\n(1) Co-op (2) Bot : ";
   let value = read_line () in
-  if value = "1" then {gameBoard = init value; players = ((Player (1, 0)), (Player (2, 0))); round = 0}
-  else if value = "2" then {gameBoard = init value; players = ((Player (1, 0)), Bot 0); round = 0}
+  if value = "1" then {gameBoard = init value; players = ((Player (1, 14)), (Player (2, 14))); round = 0}
+  else if value = "2" then {gameBoard = init value; players = ((Player (1, 14)), Bot 14); round = 0}
   else (
     clear ();
     print_endline errorValue;
@@ -109,12 +109,13 @@ let rec mainMenu state view =
   print_string ("Quel action souhaitez vous faires ?\n" ^ pushText ^ " " ^ pullText ^ " : ");
   let value = read_line () in
   if value = "1" then (
-    clear ();
     try (
+        clear();
         let coord = coordinateText view in match coord with
         |None -> errorState state view errorValue
         |Some c -> (
         try (
+          clear();
           let dir = directionText view "Direction voulue" in match dir with
           |None -> errorState state view errorValue
           |Some d -> (
@@ -145,14 +146,17 @@ let rec mainMenu state view =
       |None -> errorState state view errorValue
       |Some c -> (
         try (
+          clear();
           let numb = numberText view in match numb with
           |None -> errorState state view errorValue
           |Some n -> (
+            clear();
             try (
               let dir = if n = 1 then Some Right else directionText view "Direction des alliés" in match dir with
               |None -> errorState state view errorValue
               |Some aD -> (
                 try(
+                  clear();
                   let dir = directionText view "Direction voulue" in match dir with
                   |None -> errorState state view errorValue
                   |Some fD -> (
