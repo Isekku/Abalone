@@ -8,6 +8,7 @@ let clear () = let _ = Sys.command "clear" in ()
 let red = "\x1b[31m"
 let green = "\x1b[32m"
 let blue = "\x1b[34m"
+let purple = "\x1b[35m"
 
 let bold = "\x1b[1m"
 let reset = "\x1b[0m"
@@ -25,17 +26,19 @@ let rightText = bold ^ "(4) Right\n" ^ reset
 let downLeftPushText = bold ^ "(5) Down Left\n" ^ reset
 let downRightPushText = bold ^ "(6) Down Right\n" ^ reset
 
-let directionText = upLeftText ^ " " ^ upRightText ^ " " ^ leftText ^ " " ^ rightText ^ " " ^ downLeftPushText ^ " " ^ downRightPushText
+let throwBackText = bold ^ purple ^ "(9) Retour au menu" ^ reset
+
+let directionText = " " ^ upLeftText ^ " " ^ upRightText ^ " " ^ leftText ^ " " ^ rightText ^ " " ^ downLeftPushText ^ " " ^ downRightPushText
 
 let coordinateText view =
   display view;
-  print_string ("Choisissez des coordonnées (En commençant par la ligne et ensuite par la colonne) : ");
+  print_string (throwBackText ^ "\n" ^ "Choisissez des coordonnées (En commençant par la ligne et ensuite par la colonne) : ");
   let value = read_line() in
   stringToCoordinate value
 
 let directionText view preMessage=
   display view;
-  print_string ("Choissiez la direction : \n" ^ directionText ^ "\n" ^ bold ^ green ^ preMessage ^ reset ^ " : ");
+  print_string ("Choissiez la direction : \n" ^ directionText ^ throwBackText ^ "\n" ^ bold ^ green ^ preMessage ^ reset ^ " : ");
   let value = read_line () in
   stringToDirection value
 
@@ -47,6 +50,7 @@ let numberText view =
   |"1" -> Some 1
   |"2" -> Some 2
   |"3" -> Some 3
+  |"9" -> failwith "Retour au menu principal"
   |_ -> None
 
 let rec makeState () =
@@ -62,99 +66,90 @@ let rec makeState () =
 
 let rec mainMenu state view =
   display view;
-  print_string ("Quel action souhaitez vous faires ?\n" ^ pushText ^ " " ^ pullText ^ ": ");
+  print_string ("Quel action souhaitez vous faires ?\n" ^ pushText ^ " " ^ pullText ^ " : ");
   let value = read_line () in
   if value = "1" then (
     clear ();
-    let coord = coordinateText view in match coord with
-    |None -> (
-      clear();
-      print_endline errorValue;
-      mainMenu state view;
-    )
-    |Some c -> (
-      let dir = directionText view "Direction voulue" in match dir with
-      |None -> (
-        clear();
-        print_endline errorValue;
-        mainMenu state view;
-      )
-      |Some d -> (
-        let play = Push {coord = c; dir = d} in
-        let outcome = makePush view.player play state in
-        match outcome with
-        |Error _ -> (
-          clear();
-          print_endline errorValue; (*À changer*)
-          mainMenu state view;
-        )
-        |Next s -> (
-          clear();
-          mainMenu s (switchView s view.player);
-        )
-        |Endgame _ -> (
-          clear();
-          mainMenu state view;
-        )
-      )
-    )
-  )
-  else if value = "2" then (
-    clear ();
-    let coord = coordinateText view in match coord with
-    |None -> (
-      clear();
-      print_endline errorValue;
-      mainMenu state view;
-    )
-    |Some c -> (
-      let numb = numberText view in match numb with
-      |None -> (
-          clear();
-          print_endline errorValue;
-          mainMenu state view;
-        )
-      |Some n -> (
-        let dir = if n = 1 then Some Right else directionText view "Direction des alliés" in match dir with
-        |None -> (
-          clear();
-          print_endline errorValue;
-          mainMenu state view;
-        )
-        |Some aD -> (
+    try (
+        let coord = coordinateText view in match coord with
+        |None -> errorState state view errorValue
+        |Some c -> (
+        try (
           let dir = directionText view "Direction voulue" in match dir with
-          |None -> (
-            clear();
-            print_endline errorValue;
-            mainMenu state view;
-          )
-          |Some fD -> (
-            let play = Pull {coord = c; count = n; allyDir = aD; finalDir = fD} in
-            let outcome = makePull view.player play state in
+          |None -> errorState state view errorValue
+          |Some d -> (
+            let play = Push {coord = c; dir = d} in
+            let outcome = makePush view.player play state in
             match outcome with
-            |Error _ -> (
-              clear();
-              print_endline errorValue; (*À changer*)
-              mainMenu state view;
-            )
+            |Error _ -> errorState state view errorValue
             |Next s -> (
               clear();
               mainMenu s (switchView s view.player);
             )
-            |Endgame _ -> (
-              clear();
-              mainMenu state view;
-            )
+            |Endgame _ -> cleanAndThrowBack state view (*Gestion de la fin de partie*)
           )
         )
+        with
+        |Failure _ -> cleanAndThrowBack state view
       )
     )
+    with
+    |Failure _ -> cleanAndThrowBack state view
   )
-  else (
+  else if value = "2" then (
     clear ();
-    print_endline errorValue;
-    mainMenu state view;
+    try (
+      let coord = coordinateText view in match coord with
+      |None -> errorState state view errorValue
+      |Some c -> (
+        try (
+          let numb = numberText view in match numb with
+          |None -> errorState state view errorValue
+          |Some n -> (
+            try (
+              let dir = if n = 1 then Some Right else directionText view "Direction des alliés" in match dir with
+              |None -> errorState state view errorValue
+              |Some aD -> (
+                try(
+                  let dir = directionText view "Direction voulue" in match dir with
+                  |None -> errorState state view errorValue
+                  |Some fD -> (
+                    let play = Pull {coord = c; count = n; allyDir = aD; finalDir = fD} in
+                    let outcome = makePull view.player play state in
+                    match outcome with
+                    |Error _ -> errorState state view errorValue
+                    |Next s -> (
+                      clear();
+                      mainMenu s (switchView s view.player);
+                    )
+                    |Endgame _ -> cleanAndThrowBack state view (*Gestion de la fin de partie*)
+                  )
+                )
+                with
+                |Failure _ -> cleanAndThrowBack state view
+              )
+            )
+            with
+            |Failure _ -> cleanAndThrowBack state view
+          )
+        )
+        with
+        |Failure _ -> cleanAndThrowBack state view
+      )
+    )
+    with
+    |Failure _ -> cleanAndThrowBack state view
   )
+  else errorState state view errorValue
+  
+and errorState state view message =
+  clear ();
+  print_endline message;
+  mainMenu state view
+
+and cleanAndThrowBack state view =
+  clear ();
+  mainMenu state view;;
 
 let () =
   clear ();

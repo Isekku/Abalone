@@ -24,6 +24,7 @@ let isOutOfBoard c matrix =
 
 
 let stringToCoordinate s =
+  if s = "9" then failwith "Retour au menu principal" else
   if String.length s != 2 then None else
     (
     let first = Char.code (String.get s 0) in if (first - Char.code '0' < 0 || first - Char.code '0' > 9) then None else
@@ -40,6 +41,7 @@ let stringToDirection s =
   |"4" -> Some Right
   |"5" -> Some DownLeft
   |"6" -> Some DownRight
+  |"9" -> failwith "Retour au menu principal"
   |_ -> None
 (*Fonction permettant d'ajouteer les Null dans un tableau*)
 
