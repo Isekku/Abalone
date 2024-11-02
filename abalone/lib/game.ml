@@ -40,6 +40,11 @@ let incrementPoint players player =
     )
   |_ -> players
 
+(**Fonction permettant d'échanger le joueur actuel
+  @param state Etat du jeu actuel.
+  @param player Joueur actuel.
+  @return Le nouvel état du jeu avec le suivant si le joueur actuel se trouve dans l'état du jeu précédent et le même état sinon.
+*)
 let switchView state player =
   match state.players with
   |(a,b) when a = player -> {playerBoard = state.gameBoard; player = b}

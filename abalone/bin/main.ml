@@ -30,18 +30,31 @@ let throwBackText = bold ^ purple ^ "(9) Retour au menu" ^ reset
 
 let directionText = " " ^ upLeftText ^ " " ^ upRightText ^ " " ^ leftText ^ " " ^ rightText ^ " " ^ downLeftPushText ^ " " ^ downRightPushText
 
+(**Fonction permettant de récupérer une coordonnée en format A0 donné par l'utilisateur (sur le terminal en String) et de le convertir en type coordinate.
+  @param view Vue du joueur actuel.
+  @return Coordonnées si l'entrée de l'utilisateur est valide et None sinon.
+*)
 let coordinateText view =
   display view;
   print_string (throwBackText ^ "\n" ^ "Choisissez des coordonnées (En commençant par la ligne et ensuite par la colonne) : ");
   let value = read_line() in
   stringToCoordinate value
 
+(**Fonction permettant de récupérer une direction donné par l'utilisateur (sur le terminal en String) et de le convertir en type direction.
+  @param view Vue du joueur actuel.
+  @param preMessage Message permettant de savoir l'utilité de ses coordonnées.
+  @return Direction si l'entrée de l'utilisateur est valide et None sinon.
+*)
 let directionText view preMessage=
   display view;
   print_string ("Choissiez la direction : \n" ^ directionText ^ throwBackText ^ "\n" ^ bold ^ green ^ preMessage ^ reset ^ " : ");
   let value = read_line () in
   stringToDirection value
 
+(**Fonction permettant de récupérer un nombre donné par l'utilisateur (sur le terminal en String) et de les convertir en int
+  @param view Vue du joueur actuel.
+  @return Entier si l'entrée de l'utilisateur est valide et None sinon.
+*)
 let numberText view =
   display view;
   print_string ("Combien de pion souhaitez-vous pull ? (minimum 1 et maximum 3) : ");
@@ -53,6 +66,9 @@ let numberText view =
   |"9" -> failwith "Retour au menu principal"
   |_ -> None
 
+(**Fonction permettant d'avoir l'état du jeu en fonction de si le jeu sera joué en mode coop ou avec un bot grâce à l'entrée de l'utilisateur (via le terminal).
+  @return L'état du jeu si l'entrée de l'utilisateur est valide et la fonction elle-même sinon.
+*)
 let rec makeState () =
   print_string "Comment souhaitez-vous jouer au jeu ?\n(1) Co-op (2) Bot : ";
   let value = read_line () in
@@ -64,6 +80,11 @@ let rec makeState () =
     makeState ();
   )
 
+(**Fonction permettant de générer le menu principal du jeu affichant le joueur actuel et le plateau. Elle permet à l'utilisateur de réaliser un 'push' ou un 'pull'
+  @param state Etat acutel du jeu.
+  @param view Vue du joueur actuel.
+  @return Fin du programme si le jeu est terminé et s'appelle lui-même sinon.
+*)
 let rec mainMenu state view =
   display view;
   print_string ("Quel action souhaitez vous faires ?\n" ^ pushText ^ " " ^ pullText ^ " : ");
@@ -142,11 +163,22 @@ let rec mainMenu state view =
   )
   else errorState state view errorValue
   
+(**Fonction permettant de relancer le menu principal avec un message d'erreur et un affichage propre.
+  @param state Etat actuel du jeu.
+  @param view Vue du joueur actuel.
+  @param message Message d'erreur.
+  @return Affichage de l'erreur et l'affichage du menu principal.
+*)
 and errorState state view message =
   clear ();
   print_endline message;
   mainMenu state view
 
+(**Fonction permettant de relancer le menu principal avec un affichage propre.
+  @param state Etat actuel du jeu.
+  @param view Vue du joueur actuel.
+  @return Affichage de l'erreur et l'affichage du menu principal.
+*)
 and cleanAndThrowBack state view =
   clear ();
   mainMenu state view;;

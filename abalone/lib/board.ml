@@ -8,12 +8,23 @@ let matrixToHexa x y = {hx = x ; hy = y}
 
 let hexaToMatrix coord = (coord.hx,coord.hy)
 
+(**Fonction permettant de savoir si la coordonnée fourni est valide.
+  @param c Coordonnée étudié.
+  @param matrix Plateau de jeu.
+  @return Booléen permettant de savoir si la coordonnée est valide.
+*)
 let isValid c matrix =
   try
     let content = (matrix.(c.hx).(c.hy)) in if content = Null then false else true
   with
   |_ -> false
 
+
+(**Fonction permettant de savoir si la coordonnée fourni représente bien une coordonnée représentant une sortie de tableau (donc avec un décalage de 1 du plateau)
+  @param c Coordonnée étudié.
+  @matrix Plateau de jeu.
+  @return Booléen permettant de savoir si la coordonnée fourni représente une sortie de tableau
+*)
 let isOutOfBoard c matrix =
   try
     if matrix.(c.hx).(c.hy) = Null then true else false
@@ -23,6 +34,10 @@ let isOutOfBoard c matrix =
             false
 
 
+(**Fonction permettant d'avoir une coordonnée en fonction d'un string.
+  @param s String représentant une coordonnée.
+  @return Coordonnées si le String représente bien des coordonnées et None sinon.
+*)
 let stringToCoordinate s =
   if s = "9" then failwith "Retour au menu principal" else
   if String.length s != 2 then None else
@@ -50,6 +65,10 @@ let stringToCoordinate s =
             Some {hx = (Char.code first - Char.code 'A' + offset first); hy = (second - Char.code '0' - 1)}
 *)
 
+(**Fonction permettant d'avoir une direction en fonction d'un string.
+  @param s String représentant des coordonnées.
+  @return Direction si le String représente bien une direction et None sinon.
+*)
 let stringToDirection s =
   match s with
   |"1" -> Some UpLeft
