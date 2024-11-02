@@ -57,7 +57,6 @@ let switchView state player =
     @return Un boolean permettant de savoir si on peut effecteur le 'push'.
 *)
 let rec canPush state c direction countAlly countEnnemy playerNumber =
-  Printf.printf "(%d, %d)\n" c.hx c.hy;
   if not (isValid c state.gameBoard) && not (isOutOfBoard c state.gameBoard) then false else
     if isOutOfBoard c state.gameBoard then 
       if countEnnemy = 0 then false else
@@ -85,7 +84,7 @@ let makePush player play state =
         | Player (b, _) -> canPush state a.coord a.dir 0 0 b
       in
       if not can_push then 
-        Error (IllegalMove "Il est interdit de faire ce coup")
+        Error (IllegalMove "Vous ne pouvez pas réaliser de push")
       else
         let rec move matrix c direction current =
           if isOutOfBoard c matrix then 
@@ -112,11 +111,11 @@ let makePush player play state =
     @return Un boolean permettant de savoir si on peut effecteur le 'pull'.
 *)
 let rec canPull state c count allyDir finalDir playerNumber =
+  if count = 0 then true else
   match state.gameBoard.(c.hx).(c.hy) with
   |Null -> false
   |Box a when a != playerNumber -> false
   |_ -> 
-    if count = 0 then true else
       let newPos = nextCoordinate c finalDir in
       if not (isValid c state.gameBoard) && not (isOutOfBoard c state.gameBoard) then false else
         match state.gameBoard.(newPos.hx).(newPos.hy) with
