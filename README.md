@@ -11,21 +11,17 @@ Ce projet est une implémentation en OCaml du jeu de société Abalone. Deux jou
 
 Chaque joueur dispose de 14 billes, réparties de part et d'autre du plateau. À tour de rôle, les joueurs peuvent déplacer leurs billes en choisissant parmi deux types de mouvements :
 
+**Poussée** : un joueur peut pousser une de ses billes, pouvant ainsi déplacer jusqu'à deux de ses propres billes et au maximum deux billes adverses.
 
-    Poussée : un joueur peut pousser une de ses billes, pouvant ainsi déplacer jusqu'à deux de ses propres billes 
-    et au maximum deux billes adverses.
-
-     
-    <div align="center">
+<div align="center">
     <img src="https://upload.wikimedia.org/wikipedia/commons/2/28/Abalone_inline.svg" alt="Abalone" width="50"/>
-    </div>
+</div>
 
-    Déplacement groupé : un joueur peut sélectionner jusqu'à trois de ses propres billes 
-    et les déplacer ensemble dans une direction commune.
-    
-    <div align="center">
+**Déplacement groupé** : un joueur peut sélectionner jusqu'à trois de ses propres billes et les déplacer ensemble dans une direction commune.
+
+<div align="center">
     <img src="https://upload.wikimedia.org/wikipedia/commons/4/48/Abalone_broadside.svg" alt="Abalone" width="50"/>
-    </div>
+</div>
 
 
 ## Comment jouer ?
