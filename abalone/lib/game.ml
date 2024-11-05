@@ -53,7 +53,10 @@ let switchView state player =
   match state.players with
   |(a,b) when a = player -> {playerBoard = state.gameBoard; player = b}
   |(a,b) when b = player -> {playerBoard = state.gameBoard; player = a}
-  |_ -> {playerBoard = state.gameBoard; player = player}
+  |_ -> (
+    print_string "testostérone";
+    {playerBoard = state.gameBoard; player = player}
+  )
 
 (** Donne le nombre de pions restants d'un joueurs 
     @param player
@@ -228,17 +231,19 @@ let initPlayer value = if value = 3 then Bot 14 else Player (value, 14)
 
 let bot view = 
   let rec aux i j board =
-    if(i>=((Array.length board) -1) && (j>=(Array.length board.(i))-1)) then failwith "Pas de Push possible "
+    if(i>=((Array.length board) -1) && (j>=(Array.length board.(i))-1)) then (
+      let _ = Sys.command "clear" in print_string "Erreur lors de l'utilisation du bot"; exit 1;
+    )
     else
     match board.(i).(j) with 
     |Box 3 -> 
       let coord = matrixToHexa i j in
-      if(canPush view coord Right 0 0 0) then makePushPlay coord Right 
-      else if(canPush view coord Left 0 0 0) then makePushPlay coord Left 
-      else if(canPush view coord UpRight 0 0 0) then makePushPlay coord UpRight 
-      else if(canPush view coord UpLeft 0 0 0) then makePushPlay coord UpLeft 
-      else if(canPush view coord DownRight 0 0 0) then makePushPlay coord DownRight 
-      else if(canPush view coord DownLeft 0 0 0) then makePushPlay coord DownLeft
+      if(canPush view coord Right 0 0 3) then makePushPlay coord Right 
+      else if(canPush view coord Left 0 0 3) then makePushPlay coord Left 
+      else if(canPush view coord UpRight 0 0 3) then makePushPlay coord UpRight 
+      else if(canPush view coord UpLeft 0 0 3) then makePushPlay coord UpLeft 
+      else if(canPush view coord DownRight 0 0 3) then makePushPlay coord DownRight 
+      else if(canPush view coord DownLeft 0 0 3) then makePushPlay coord DownLeft
       else if(j>=((Array.length board) -1)) then aux (i+1) 0 board else aux i (j+1) board
     |_ -> if(j>=((Array.length board) -1)) then aux (i+1) 0 board else aux i (j+1) board  
     in aux 0 0 view.playerBoard

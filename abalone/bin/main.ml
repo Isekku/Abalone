@@ -238,7 +238,6 @@ and botIsPlaying state view =
     |Endgame p -> endGameMessage p 
     |Error _ -> failwith "Erreur code"
     |Next s -> (
-      display view;
       let newView = switchView s (getPlayer view) in
       let newState = incrementScore s (getPlayer newView) in
       mainMenu newState newView;
