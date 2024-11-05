@@ -14,13 +14,13 @@ Chaque joueur dispose de 14 billes, réparties de part et d'autre du plateau. À
 **Poussée** : un joueur peut pousser une de ses billes, pouvant ainsi déplacer jusqu'à deux de ses propres billes et au maximum deux billes adverses.
 
 <div align="center">
-    <img src="https://upload.wikimedia.org/wikipedia/commons/2/28/Abalone_inline.svg" alt="Abalone" width="100"/>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/2/28/Abalone_inline.svg" alt="Abalone" width="150"/>
 </div>
 
 **Déplacement groupé** : un joueur peut sélectionner jusqu'à trois de ses propres billes et les déplacer ensemble dans une direction commune.
 
 <div align="center">
-    <img src="https://upload.wikimedia.org/wikipedia/commons/4/48/Abalone_broadside.svg" alt="Abalone" width="100"/>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/4/48/Abalone_broadside.svg" alt="Abalone" width="150"/>
 </div>
 
 
