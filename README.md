@@ -86,6 +86,6 @@ Commencer par C5 et en séléctionnant par la gauche aurait fonctionné.
 ## Comment lancer le jeu ?
 
 Placez vous dans le repertoire abalone puis exécutez :
-```BASH
+```ruby
 dune exec abalone
 ```
