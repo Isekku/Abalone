@@ -40,10 +40,11 @@ let display view =
         print_newline ();print_newline () (* Saute 2 lignes par esthetisme *)
       ) board
   in
-  print_board view.playerBoard;
-  match view.player with 
-    |Bot pawns -> Printf.printf "Joueur : BOT; "; Printf.printf "Pions restant : %d\n" pawns
-    |Player (number,pawns) -> Printf.printf "Joueur : %d; " number; Printf.printf "Pions restant : %d\n" pawns
+  print_board (getBoardByView view);
+  let player = getPlayer view in
+  let value = getPlayerValue player in
+  if value = 3 then (Printf.printf "Joueur : BOT; "; Printf.printf "Pions restant : %d\n" (getRemaining player))
+  else Printf.printf "Joueur : %d; " value; Printf.printf "Pions restant : %d\n" (getRemaining player)
   
 
 

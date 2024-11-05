@@ -1,24 +1,16 @@
 open Board
 
 (* Player (number,pawns) | Bot pawns *)
-type player = Player of int*int | Bot of int
-type play = Push of {coord : coordinate; dir : direction} | Pull of {coord : coordinate; count : int; allyDir : direction; finalDir : direction}
-type error = IllegalMove of string | BadCoordinate of string
+type player
+type play 
+type error
 
-type game_state = {
-  gameBoard : box array array;
-  players : player * player;
-  round : int
-}
-type game_view  = {
-  playerBoard : box array array;
-  player : player
-}
+type game_state
+type game_view
 
 type outcome = Next of game_state
             |Error of error
             |Endgame of player
-
 
 
 (*=============TODO=============*)
@@ -29,6 +21,31 @@ val makePush : player -> play -> game_state -> outcome
 val makePull : player -> play -> game_state -> outcome
 
 (*val act : player -> play -> box array array -> bool*)
+val getPlayerValue : player -> int
+val getRemaining : player -> int
+
+val makePushPlay : coordinate -> direction -> play
+val makePullPlay : coordinate -> int -> direction -> direction -> play
+
+val getBoardByView : game_view -> box array array
+
+val getBoardByState : game_state -> box array array
+
+val getPlayers : game_state -> player*player
+val getPlayer : game_view -> player
+
+val getRound : game_state -> int
+
+val isPlayerBox : box -> player -> bool
+
+val getView : game_state -> player -> game_view
+val getNewState : game_state -> int -> game_state
+
+val getErrorMessage : error -> string
+
+val initState : player*player -> string -> game_state
+val initPlayer : int -> player
+
 
 (* 
 val view : game_state -> player -> game_view

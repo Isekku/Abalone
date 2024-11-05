@@ -4,7 +4,7 @@ open Board
 (* Player (number,pawns) | Bot pawns *)
 type player = Player of int*int | Bot of int
 type play = Push of {coord : coordinate; dir : direction} | Pull of {coord : coordinate; count : int; allyDir : direction; finalDir : direction}
-type error = IllegalMove of string | BadCoordinate of string
+type error = IllegalMove of string (*| BadCoordinate of string*)
 
 type game_state = {
   gameBoard : box array array;
@@ -96,7 +96,7 @@ let rec canPush state c direction countAlly countEnnemy playerNumber =
         if countAlly > 0 && countAlly > countEnnemy then true
         else false
     else
-    match (state.gameBoard.(c.hx).(c.hy)) with
+    match (state.gameBoard.(getX c).(getY c)) with
     |Box 0 -> if (countAlly <= 3 && ((countAlly = 0 && countEnnemy = 0) || countAlly > countEnnemy)) then true else false
     |Box a when a = playerNumber -> if countEnnemy > 0 then false else (true && canPush state (nextCoordinate c direction) direction (countAlly + 1) countEnnemy playerNumber)
     |_ -> true && canPush state (nextCoordinate c direction) direction countAlly (countEnnemy+1) playerNumber
@@ -123,8 +123,8 @@ let makePush player play state =
           if isOutOfBoard c matrix then 
             isGameOver { gameBoard = matrix; players = decrementPoint state.players player ; round = state.round} 20
           else
-            let temp = matrix.(c.hx).(c.hy) in
-            matrix.(c.hx).(c.hy) <- current;
+            let temp = matrix.(getX c).(getY c) in
+            matrix.(getX c).(getY c) <- current;
             if temp = Box 0 then 
               isGameOver { gameBoard = matrix; players = state.players ; round = state.round} 20
             else 
@@ -145,13 +145,13 @@ let makePush player play state =
 *)
 let rec canPull state c count allyDir finalDir playerNumber =
   if count = 0 then true else
-  match state.gameBoard.(c.hx).(c.hy) with
+  match state.gameBoard.(getX c).(getY c) with
   |Null -> false
   |Box a when a != playerNumber -> false
   |_ -> 
       let newPos = nextCoordinate c finalDir in
       if not (isValid c state.gameBoard) && not (isOutOfBoard c state.gameBoard) then false else
-        match state.gameBoard.(newPos.hx).(newPos.hy) with
+        match state.gameBoard.(getX newPos).(getY newPos) with
         |Box 0 -> true && canPull state (nextCoordinate c allyDir) (count-1) allyDir finalDir playerNumber
         |_ -> false
 
@@ -176,14 +176,50 @@ let makePull player play state =
       let rec move matrix c count allyDir finalDir =
         if count = 0 then isGameOver {gameBoard = matrix; players = state.players; round = state.round} 20 else
           let newPos = nextCoordinate c finalDir in
-          matrix.(newPos.hx).(newPos.hy) <- matrix.(c.hx).(c.hy);
-          matrix.(c.hx).(c.hy) <- Box 0;
+          matrix.(getX newPos).(getY newPos) <- matrix.(getX c).(getY c);
+          matrix.(getX c).(getY c) <- Box 0;
           move matrix (nextCoordinate c allyDir) (count-1) allyDir finalDir
       in move state.gameBoard a.coord a.count a.allyDir a.finalDir
 
 
 (*Probleme de typage obliger de preciser game state*)
-(*
-let view (state : game_state)  (player : player)  = 
-  { board = Array.map Array.copy state.board ; player = player;}
-*)
+let getPlayerValue player =
+  match player with
+  |Bot _ -> 3
+  |Player (a,_) -> a
+
+let getRemaining player =
+  match player with
+  |Bot a -> a
+  |Player (_, a) -> a
+
+let makePushPlay c direc = Push {coord = c; dir = direc}
+let makePullPlay c numb dir1 dir2 = Pull {coord = c; count = numb; allyDir = dir1; finalDir = dir2}
+
+let getBoardByView view = Array.map Array.copy view.playerBoard
+
+let getBoardByState state = Array.map Array.copy state.gameBoard
+
+let getPlayers state = state.players
+let getPlayer view = view.player
+
+let getRound state = state.round
+
+let getView state player  = 
+  { playerBoard = Array.map Array.copy state.gameBoard ; player = player;}
+
+let getNewState state r =
+  { gameBoard = Array.map Array.copy state.gameBoard; players = state.players; round = r}
+
+let getErrorMessage error =
+  match error with
+  (*|BadCoordinate s -> "Erreur sur la coordonnées : " ^ s ^ "."*)
+  |IllegalMove s -> "Erreur lors de l'exécution de l'action " ^ s ^ "."
+
+let isPlayerBox box player =
+  match box with
+  |Null -> false
+  |Box p -> (getPlayerValue player) = p
+
+let initState players value = {gameBoard = init value; players = players; round = 0}
+let initPlayer value = if value = 3 then Bot 14 else Player (value, 14)

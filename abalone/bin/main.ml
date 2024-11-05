@@ -73,15 +73,15 @@ let numberText view =
 *)
 let endGameMessage player =
   clear();
-  match player with
-  |Bot _ ->(
+  let value = getPlayerValue player in
+  if value = 3 then (
     print_string "Vous avez perdu :(";
     exit 0;
   )
-  |Player (a,_) -> (
-    print_string ("Le joueur " ^ (string_of_int a) ^ " a gagné la partie !");
+  else (
+    print_string ("Le joueur " ^ (string_of_int value) ^ " a gagné la partie !");
     exit 0;
-  )
+  ) 
 
 
 (**Fonction permettant d'incrémmenté le score de l'état actuel si besoin.
@@ -90,9 +90,9 @@ let endGameMessage player =
   @return Etat du jeu avec le score incrémenté si nécessaire ou le même état sinon.
 *)
 let incrementScore state player =
-  match state.players with
-  |(a,_) when a = player -> {gameBoard = state.gameBoard; players = state.players; round = state.round + 1}
-  |_ -> state
+  match getPlayers state with
+  |(a,_) when a = player -> getNewState state ((getRound state) + 1) 
+  |_ -> getNewState state (getRound state)
 
 (**Fonction permettant d'avoir l'état du jeu en fonction de si le jeu sera joué en mode coop ou avec un bot grâce à l'entrée de l'utilisateur (via le terminal).
   @return L'état du jeu si l'entrée de l'utilisateur est valide et la fonction elle-même sinon.
@@ -100,8 +100,8 @@ let incrementScore state player =
 let rec makeState () =
   print_string "Comment souhaitez-vous jouer au jeu ?\n(1) Co-op (2) Bot : ";
   let value = read_line () in
-  if value = "1" then {gameBoard = init value; players = ((Player (1, 14)), (Player (2, 14))); round = 0}
-  else if value = "2" then {gameBoard = init value; players = ((Player (1, 14)), Bot 14); round = 0}
+  if value = "1" then initState (initPlayer 1, initPlayer 2) value
+  else if value = "2" then initState (initPlayer 1, initPlayer 3) value
   else (
     clear ();
     print_endline errorValue;
@@ -128,14 +128,14 @@ let rec mainMenu state view =
           let dir = directionText view "Direction voulue" in match dir with
           |None -> errorState state view errorValue
           |Some d -> (
-            let play = Push {coord = c; dir = d} in
-            let outcome = makePush view.player play state in
+            let play = makePushPlay c d in
+            let outcome = makePush (getPlayer view) play state in
             match outcome with
             |Error _ -> errorState state view errorValue
             |Next s -> (
               clear();
-              let newView = switchView s view.player in
-              let newState = incrementScore s newView.player in
+              let newView = switchView s (getPlayer view) in
+              let newState = incrementScore s (getPlayer newView) in
               mainMenu newState newView;
             )
             |Endgame p -> endGameMessage p
@@ -169,14 +169,14 @@ let rec mainMenu state view =
                   let dir = directionText view "Direction voulue" in match dir with
                   |None -> errorState state view errorValue
                   |Some fD -> (
-                    let play = Pull {coord = c; count = n; allyDir = aD; finalDir = fD} in
-                    let outcome = makePull view.player play state in
+                    let play = makePullPlay c n aD fD in
+                    let outcome = makePull (getPlayer view) play state in
                     match outcome with
                     |Error _ -> errorState state view errorValue
                     |Next s -> (
                       clear();
-                      let newView = switchView s view.player in
-                      let newState = incrementScore s newView.player in
+                      let newView = switchView s (getPlayer view) in
+                      let newState = incrementScore s (getPlayer newView) in
                       mainMenu newState newView;
                     )
                     |Endgame p -> endGameMessage p
@@ -223,7 +223,7 @@ let () =
   clear ();
 
   let state = makeState () in
-  let (a,_) = state.players in
-  let view = {playerBoard = state.gameBoard; player = a} in
+  let (a,_) = getPlayers state in
+  let view = getView state a in
 
   cleanAndThrowBack state view;

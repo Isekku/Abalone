@@ -180,3 +180,13 @@ let init value=
   initPlayerBox 3 matrix 8 (Box 1) (-) 2;
   if value = "1" then initPlayerBox 3 matrix 0 (Box 2) (+) 4 else initPlayerBox 3 matrix 0 (Box 3) (+) 4;
   matrix
+
+let getBox board c =
+  try
+    Some board.(c.hx).(c.hy)
+  with
+  |_ -> None
+
+let getX c = c.hx
+let getY c = c.hy
+let getCoordinate c = (c.hx, c.hy)
