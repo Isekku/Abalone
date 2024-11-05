@@ -2,23 +2,23 @@
 
 Ce projet est une implémentation en OCaml du jeu de société Abalone. Deux joueurs s'affrontent sur un plateau hexagonal, chacun disposant de billes. L'objectif est de pousser les billes adverses hors du plateau pour remporter la partie.
 
+
+![alt text](https://upload.wikimedia.org/wikipedia/commons/5/57/Abalone_standard.svg)
+
 ## Règle du jeu
 
 
 Chaque joueur dispose de 14 billes, réparties de part et d'autre du plateau. À tour de rôle, les joueurs peuvent déplacer leurs billes en choisissant parmi deux types de mouvements :
 
 ``` 
-    Poussée : un joueur peut pousser une de ses billes, pouvant ainsi déplacer jusqu'à deux de ses propres billes et, au maximum, deux billes adverses.
-    Déplacement groupé : un joueur peut sélectionner jusqu'à trois de ses propres billes et les déplacer ensemble dans une direction commune.
+    Poussée : un joueur peut pousser une de ses billes, pouvant ainsi déplacer jusqu'à deux de ses propres billes 
+    et au maximum deux billes adverses.
+
+    Déplacement groupé : un joueur peut sélectionner jusqu'à trois de ses propres billes 
+    et les déplacer ensemble dans une direction commune.
 ```
 
-
-
-
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
+## Comment jouer ?
 
 - [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
 - [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
