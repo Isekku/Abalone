@@ -31,7 +31,7 @@ Chaques actions consisteent à séléctionner une bille en precisant sa position
 
 
 **Plateau du jeu avec les positions:**
-```BASH
+```bash
  A           A1   A2   A3   A4   A5 
 
  B         B1   B2   B3   B4   B5   B6 
@@ -57,7 +57,7 @@ la direction du nombre de billes et la direction de leur déplacement.
 
 **Exemple:**
 Pour déplacer les billes C3 C4 C5 en bas a droite :
-```BASH
+```bash
 Quel action souhaitez vous faires ?
 (1) Push (2) Pull : 2
 
