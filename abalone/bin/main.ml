@@ -45,8 +45,19 @@ let coordinateText view =
   @param preMessage Message permettant de savoir l'utilité de ses coordonnées.
   @return Direction si l'entrée de l'utilisateur est valide et None sinon.
 *)
-let directionText view preMessage=
-  display view;
+let directionTextMessage view preMessage c =
+  displayWithCoordinate view c;
+  print_string ("Choissiez la direction : \n" ^ directionText ^ throwBackText ^ "\n" ^ bold ^ green ^ preMessage ^ reset ^ " : ");
+  let value = read_line () in
+  stringToDirection value
+
+(**Fonction permettant de récupérer une direction donné par l'utilisateur (sur le terminal en String) et de le convertir en type direction.
+  @param view Vue du joueur actuel.
+  @param preMessage Message permettant de savoir l'utilité de ses coordonnées.
+  @return Direction si l'entrée de l'utilisateur est valide et None sinon.
+*)
+let directionTextWithPreview view preMessage c count dir =
+  displayWithDirection view c count dir;
   print_string ("Choissiez la direction : \n" ^ directionText ^ throwBackText ^ "\n" ^ bold ^ green ^ preMessage ^ reset ^ " : ");
   let value = read_line () in
   stringToDirection value
@@ -55,8 +66,8 @@ let directionText view preMessage=
   @param view Vue du joueur actuel.
   @return Entier si l'entrée de l'utilisateur est valide et None sinon.
 *)
-let numberText view =
-  display view;
+let numberText view c =
+  displayWithCoordinate view c;
   print_string ("Combien de pion souhaitez-vous pull ? (minimum 1 et maximum 3) : ");
   let value = read_line() in
   match value with
@@ -125,7 +136,7 @@ let rec mainMenu state view =
         |Some c -> (
         try (
           clear();
-          let dir = directionText view "Direction voulue" in match dir with
+          let dir = directionTextMessage view "Direction voulue" c in match dir with
           |None -> errorState state view errorValue
           |Some d -> (
             let play = makePushPlay c d in
@@ -156,17 +167,17 @@ let rec mainMenu state view =
       |Some c -> (
         try (
           clear();
-          let numb = numberText view in match numb with
+          let numb = numberText view c in match numb with
           |None -> errorState state view errorValue
           |Some n -> (
             clear();
             try (
-              let dir = if n = 1 then Some Right else directionText view "Direction des alliés" in match dir with
+              let dir = if n = 1 then Some Right else directionTextMessage view "Direction des alliés" c in match dir with
               |None -> errorState state view errorValue
               |Some aD -> (
                 try(
                   clear();
-                  let dir = directionText view "Direction voulue" in match dir with
+                  let dir = directionTextWithPreview view "Direction voulue" c n aD in match dir with
                   |None -> errorState state view errorValue
                   |Some fD -> (
                     let play = makePullPlay c n aD fD in
