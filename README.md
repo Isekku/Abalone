@@ -3,7 +3,7 @@
 Ce projet est une implémentation en OCaml du jeu de société Abalone. Deux joueurs s'affrontent sur un plateau hexagonal, chacun disposant de billes. L'objectif est de pousser les billes adverses hors du plateau pour remporter la partie.
 
 <div align="center">
-  <img src="https://upload.wikimedia.org/wikipedia/commons/5/57/Abalone_standard.svg" alt="Abalone" width="300"/>
+  <img src="https://upload.wikimedia.org/wikipedia/commons/5/57/Abalone_standard.svg" alt="Abalone" width="400"/>
 </div>
 
 
@@ -15,9 +15,15 @@ Chaque joueur dispose de 14 billes, réparties de part et d'autre du plateau. À
 ``` 
     Poussée : un joueur peut pousser une de ses billes, pouvant ainsi déplacer jusqu'à deux de ses propres billes 
     et au maximum deux billes adverses.
+    <div align="center">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/2/28/Abalone_inline.svg" alt="Abalone" width="50"/>
+    </div>
 
     Déplacement groupé : un joueur peut sélectionner jusqu'à trois de ses propres billes 
     et les déplacer ensemble dans une direction commune.
+    <div align="center">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/4/48/Abalone_broadside.svg" alt="Abalone" width="50"/>
+    </div>
 ```
 
 ## Comment jouer ?
