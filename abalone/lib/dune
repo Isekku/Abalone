@@ -1,4 +1,5 @@
 (library
   (name abalone)
- 
+  (public_name abalone)
+  (modules board game_view game)
 )

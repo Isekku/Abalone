@@ -1,20 +1,12 @@
 open Board
 
-type direction = UpLeft | UpRight | Left | Right | DownLeft | DownRight 
+(* Player (number,pawns) | Bot pawns *)
+type player
+type play 
+type error
 
-type player = Player of int | Bot
-type play = Push of int*int*direction | Move of int*int*int*direction*direction 
-type error = IllegalMove of string | BadCoordinate of string
-
-
-
-type game_state = {
-  board : box array array;
-}
-type game_view  = {
-  board : box array array;
-  player : player
-}
+type game_state
+type game_view
 
 type outcome = Next of game_state
             |Error of error
@@ -24,9 +16,39 @@ type outcome = Next of game_state
 (*=============TODO=============*)
 (*Bien definir les fonction (les changer d'endroits si necessaire)*)
 
-val view : game_state -> player -> game_view
+val switchView : game_state -> player -> game_view
+val makePush : player -> play -> game_state -> outcome
+val makePull : player -> play -> game_state -> outcome
 
-(*
+(*val act : player -> play -> box array array -> bool*)
+val getPlayerValue : player -> int
+val getRemaining : player -> int
+
+val makePushPlay : coordinate -> direction -> play
+val makePullPlay : coordinate -> int -> direction -> direction -> play
+
+val getBoardByView : game_view -> box array array
+
+val getBoardByState : game_state -> box array array
+
+val getPlayers : game_state -> player*player
+val getPlayer : game_view -> player
+
+val getRound : game_state -> int
+
+val isPlayerBox : box -> player -> bool
+
+val getView : game_state -> player -> game_view
+val getNewState : game_state -> int -> game_state
+
+val getErrorMessage : error -> string
+
+val initState : player*player -> string -> game_state
+val initPlayer : int -> player
+
+
+(* 
+val view : game_state -> player -> game_view
 val display : game_view -> unit
 val act : player -> play -> game_state
 val bot : game_view -> play
