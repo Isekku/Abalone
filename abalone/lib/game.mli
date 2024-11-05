@@ -46,10 +46,11 @@ val getErrorMessage : error -> string
 val initState : player*player -> string -> game_state
 val initPlayer : int -> player
 
+val bot : game_view -> play
 
 (* 
 val view : game_state -> player -> game_view
 val display : game_view -> unit
 val act : player -> play -> game_state
-val bot : game_view -> play
+
 *)

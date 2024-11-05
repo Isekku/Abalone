@@ -12,7 +12,7 @@ let null_space (row) =
 
 
   let printBoxPlayer player glow = 
-    if glow then Printf.printf "\x1b[93m\x1b[1m %d \x1b[0m " player else
+    if glow && player != 0 then Printf.printf "\x1b[93m\x1b[1m %d \x1b[0m " player else
     match player with 
     | 1 -> Printf.printf "\x1b[34m %d \x1b[0m " player  
     | 2 -> Printf.printf "\x1b[32m %d \x1b[0m " player  

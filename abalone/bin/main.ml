@@ -147,7 +147,7 @@ let rec mainMenu state view =
               clear();
               let newView = switchView s (getPlayer view) in
               let newState = incrementScore s (getPlayer newView) in
-              mainMenu newState newView;
+              botIsPlaying newState newView;
             )
             |Endgame p -> endGameMessage p
           )
@@ -188,7 +188,7 @@ let rec mainMenu state view =
                       clear();
                       let newView = switchView s (getPlayer view) in
                       let newState = incrementScore s (getPlayer newView) in
-                      mainMenu newState newView;
+                      botIsPlaying newState newView;
                     )
                     |Endgame p -> endGameMessage p
                   )
@@ -228,7 +228,21 @@ and errorState state view message =
 *)
 and cleanAndThrowBack state view =
   clear ();
-  mainMenu state view;;
+  mainMenu state view;
+
+and botIsPlaying state view = 
+  if getPlayerValue (getPlayer view) = 3 then 
+    let play = bot view in 
+    let outcome = makePush (getPlayer view) play state in
+    match outcome with
+    |Endgame p -> endGameMessage p 
+    |Error _ -> failwith "Erreur code"
+    |Next s -> (
+      let newView = switchView s (getPlayer view) in
+      let newState = incrementScore s (getPlayer newView) in
+      mainMenu newState newView;
+    )
+else mainMenu state view;;
 
 let () =
   clear ();
