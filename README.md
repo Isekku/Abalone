@@ -2,8 +2,10 @@
 
 Ce projet est une implémentation en OCaml du jeu de société Abalone. Deux joueurs s'affrontent sur un plateau hexagonal, chacun disposant de billes. L'objectif est de pousser les billes adverses hors du plateau pour remporter la partie.
 
+<div align="center">
+  <img src="https://upload.wikimedia.org/wikipedia/commons/5/57/Abalone_standard.svg" alt="Abalone" width="300"/>
+</div>
 
-![alt text](https://upload.wikimedia.org/wikipedia/commons/5/57/Abalone_standard.svg)
 
 ## Règle du jeu
 
