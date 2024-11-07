@@ -47,7 +47,7 @@ let coordinateText view =
 *)
 let directionTextMessage view preMessage c =
   displayWithCoordinate view c;
-  print_string ("Choissiez la direction : \n" ^ directionText ^ throwBackText ^ "\n" ^ bold ^ green ^ preMessage ^ reset ^ " : ");
+  print_string ("Choisissez la direction : \n" ^ directionText ^ throwBackText ^ "\n" ^ bold ^ green ^ preMessage ^ reset ^ " : ");
   let value = read_line () in
   stringToDirection value
 
@@ -58,7 +58,7 @@ let directionTextMessage view preMessage c =
 *)
 let directionTextWithPreview view preMessage c count dir =
   displayWithDirection view c count dir;
-  print_string ("Choissiez la direction : \n" ^ directionText ^ throwBackText ^ "\n" ^ bold ^ green ^ preMessage ^ reset ^ " : ");
+  print_string ("Choisissez la direction : \n" ^ directionText ^ throwBackText ^ "\n" ^ bold ^ green ^ preMessage ^ reset ^ " : ");
   let value = read_line () in
   stringToDirection value
 
@@ -78,7 +78,7 @@ let numberText view c =
   |_ -> None
 
 
-(**Fonction permettant d'afficher le joueur gagnant de la parite. Elle ferme ensuite le programme.
+(**Fonction permettant d'afficher le joueur gagnant de la partie. Elle ferme ensuite le programme.
   @param player Le joueur gagnant.
   @return L'affichage du joueur gagnant.
 *)
@@ -92,17 +92,17 @@ let endGameMessage player =
   else (
     print_string ("Le joueur " ^ (string_of_int value) ^ " a gagné la partie !");
     exit 0;
-  ) 
+  )
 
 
-(**Fonction permettant d'incrémmenté le score de l'état actuel si besoin.
+(**Fonction permettant d'incrémenté le score de l'état actuel si besoin.
   @param state Etat du jeu actuel.
   @param player Joueur actuel.
   @return Etat du jeu avec le score incrémenté si nécessaire ou le même état sinon.
 *)
 let incrementScore state player =
   match getPlayers state with
-  |(a,_) when a = player -> getNewState state ((getRound state) + 1) 
+  |(a,_) when a = player -> getNewState state ((getRound state) + 1)
   |_ -> getNewState state (getRound state)
 
 (**Fonction permettant d'avoir l'état du jeu en fonction de si le jeu sera joué en mode coop ou avec un bot grâce à l'entrée de l'utilisateur (via le terminal).
@@ -120,13 +120,13 @@ let rec makeState () =
   )
 
 (**Fonction permettant de générer le menu principal du jeu affichant le joueur actuel et le plateau. Elle permet à l'utilisateur de réaliser un 'push' ou un 'pull'
-  @param state Etat acutel du jeu.
+  @param state Etat actuel du jeu.
   @param view Vue du joueur actuel.
   @return Fin du programme si le jeu est terminé et s'appelle lui-même sinon.
 *)
 let rec mainMenu state view =
   display view;
-  print_string ("Quel action souhaitez vous faires ?\n" ^ pushText ^ " " ^ pullText ^ " : ");
+  print_string ("Quel action souhaitez vous faire ?\n" ^ pushText ^ " " ^ pullText ^ " : ");
   let value = read_line () in
   if value = "1" then (
     try (
@@ -209,7 +209,7 @@ let rec mainMenu state view =
     |Failure _ -> cleanAndThrowBack state view
   )
   else errorState state view errorValue
-  
+
 (**Fonction permettant de relancer le menu principal avec un message d'erreur et un affichage propre.
   @param state Etat actuel du jeu.
   @param view Vue du joueur actuel.
@@ -230,12 +230,12 @@ and cleanAndThrowBack state view =
   clear ();
   mainMenu state view;
 
-and botIsPlaying state view = 
-  if getPlayerValue (getPlayer view) = 3 then 
-    let play = bot view in 
+and botIsPlaying state view =
+  if getPlayerValue (getPlayer view) = 3 then
+    let play = bot view in
     let outcome = makePush (getPlayer view) play state in
     match outcome with
-    |Endgame p -> endGameMessage p 
+    |Endgame p -> endGameMessage p
     |Error _ -> failwith "Erreur code"
     |Next s -> (
       let newView = switchView s (getPlayer view) in

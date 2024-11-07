@@ -1,8 +1,8 @@
 open Array
 
-type box = Null | Box of int 
+type box = Null | Box of int
 type coordinate = {hx : int ; hy : int}
-type direction = UpLeft | UpRight | Left | Right | DownLeft | DownRight 
+type direction = UpLeft | UpRight | Left | Right | DownLeft | DownRight
 
 let matrixToHexa x y = {hx = x ; hy = y}
 
@@ -50,7 +50,7 @@ let stringToCoordinate s =
             |'C' -> 2
             |'D' -> 1
             |_ -> 0
-          ) 
+          )
           in
             Some {hx = (Char.code first - Char.code 'A'); hy = (second - Char.code '0' - 1 + offset first)}
 
@@ -68,7 +68,7 @@ let stringToDirection s =
   |"6" -> Some DownRight
   |"9" -> failwith "Retour au menu principal"
   |_ -> None
-(*Fonction permettant d'ajouteer les Null dans un tableau*)
+(*Fonction permettant d'ajouter les Null dans un tableau*)
 
 (** Fonction permettant d'ajouter un certains nombre de nombre de Null dans une liste
     @param count Représente le nombre de Null à ajouter
@@ -83,25 +83,25 @@ let rec addInLine count j array f =
     addInLine (count-1) (f j 1) array f
   )
 
-(** Fonction permettant d'ajouter des Null dans une matrice et de continuer chez ses sucesseurs.
+(** Fonction permettant d'ajouter des Null dans une matrice et de continuer chez ses successeurs.
   @param count Représente le nombre de Null à ajouter
   @param i Représentant la ligne de notre matrice où le changement sera appliqué.
   @param matrix Représente notre matrice.
 *)
 let rec addFirst count i matrix =
-  if count <= 0 then () 
+  if count <= 0 then ()
   else (
     addInLine count 0 (matrix.(i)) (+);
     addFirst (count-1) (i+1) matrix;
   )
 
-(** Fonction permettant d'ajouter des Null dans une matrice et de continuer chez ses prédecesseur
+(** Fonction permettant d'ajouter des Null dans une matrice et de continuer chez ses prédécesseur
   @param count Représente le nombre de Null à ajouter
   @param i Représentant la ligne de notre matrice où le changement sera appliqué.
   @param matrix Représente notre matrice.
 *)
-let rec addLast count i matrix = 
-  if count <= 0 then () 
+let rec addLast count i matrix =
+  if count <= 0 then ()
   else (
     addInLine count 8 (matrix.(i)) (-);
     addLast (count-1) (i-1) matrix;
@@ -170,10 +170,10 @@ let nextCoordinate c direction =
   |DownRight -> {hx = c.hx+1; hy = c.hy}
 
 (*Autres*)
-(** Fonction permettant d'initaliser le plateau de jeu
+(** Fonction permettant d'initialiser le plateau de jeu
     @return Le plateau de jeu initialisé.
 *)
-let init value= 
+let init value=
   let matrix = make_matrix 9 9 (Box 0) in
   addFirst 4 0 matrix;
   addLast 4 8 matrix;
