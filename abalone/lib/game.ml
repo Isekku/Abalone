@@ -1,48 +1,47 @@
 open Board
 
-
 (* Player (number,pawns) | Bot pawns *)
-type player = Player of int*int | Bot of int
-type play = Push of {coord : coordinate; dir : direction} | Pull of {coord : coordinate; count : int; allyDir : direction; finalDir : direction}
+type player = Player of int * int | Bot of int
+
+type play =
+  | Push of { coord : coordinate; dir : direction }
+  | Pull of {
+      coord : coordinate;
+      count : int;
+      allyDir : direction;
+      finalDir : direction;
+    }
+
 type error = IllegalMove of string (*| BadCoordinate of string*)
 
 type game_state = {
   gameBoard : box array array;
   players : player * player;
-  round : int
-}
-type game_view  = {
-  playerBoard : box array array;
-  player : player
+  round : int;
 }
 
-type outcome = Next of game_state
-            |Error of error
-            |Endgame of player
+type game_view = { playerBoard : box array array; player : player }
+type outcome = Next of game_state | Error of error | Endgame of player
 
 (** Permet de décrémenter le point d'un joueur en particulier s'il est présent dans un couple de joueurs
     @param players La liste des joueurs.
     @param player Le joueur auquel on veut incrémenter d'un point son score.
     @return Le nouveau couple de joueurs avec les points incrémenté si besoin.
 *)
+let getView state player =
+  { playerBoard = Array.map Array.copy state.gameBoard; player }
 
-let getView state player  = 
-  { playerBoard = Array.map Array.copy state.gameBoard ; player = player;}
 let decrementPoint players player =
   match players with
-  |(a,b) when a = player ->
-    (
+  | a, b when a = player -> (
       match b with
-        |Bot c -> (a, Bot (c-1))
-        |Player (c,d) -> (a, Player (c, d-1))
-    )
-  |(a,b) when b = player ->
-    (
+      | Bot c -> (a, Bot (c - 1))
+      | Player (c, d) -> (a, Player (c, d - 1)))
+  | a, b when b = player -> (
       match a with
-        |Bot c -> (Bot (c-1) , b)
-        |Player (c,d) -> (Player (c, d-1), b)
-    )
-  |_ -> players
+      | Bot c -> (Bot (c - 1), b)
+      | Player (c, d) -> (Player (c, d - 1), b))
+  | _ -> players
 
 (**Fonction permettant d'échanger le joueur actuel
   @param state Etat du jeu actuel.
@@ -51,38 +50,31 @@ let decrementPoint players player =
 *)
 let switchView state player =
   match state.players with
-  |(a,b) when a = player -> {playerBoard = state.gameBoard; player = b}
-  |(a,b) when b = player -> {playerBoard = state.gameBoard; player = a}
-  |_ -> (
-    print_string "testostérone";
-    {playerBoard = state.gameBoard; player = player}
-  )
+  | a, b when a = player -> { playerBoard = state.gameBoard; player = b }
+  | a, b when b = player -> { playerBoard = state.gameBoard; player = a }
+  | _ ->
+      print_string "testostérone";
+      { playerBoard = state.gameBoard; player }
 
 (** Donne le nombre de pions restants d'un joueurs 
     @param player
     @return int (Nombre de pions)
-
 **)
 let remainingPawns player =
-  match player with 
-    |Bot pawns -> pawns
-    |Player (_,pawns) -> pawns    
+  match player with Bot pawns -> pawns | Player (_, pawns) -> pawns
 
 (** Verifie si la partie est fini 
     @param game_state
     @param int 
     @return outcome (Le joueur gagnant ou le prochain etat de jeu)
-
-**)    
+**)
 let isGameOver state maxround =
-  let (p1,p2) = state.players in
-  if state.round > maxround then  
-      (if remainingPawns p1 > remainingPawns p2 then Endgame p1 
-      else Endgame p2 )
-  else if remainingPawns p1 = 0 then Endgame p2 
-  else if remainingPawns p2 = 0 then Endgame p1 
-  else Next state      
-
+  let p1, p2 = state.players in
+  if state.round > maxround then
+    if remainingPawns p1 > remainingPawns p2 then Endgame p1 else Endgame p2
+  else if remainingPawns p1 = 0 then Endgame p2
+  else if remainingPawns p2 = 0 then Endgame p1
+  else Next state
 
 (*Fonctions permettant de réaliser un pull*)
 
@@ -96,16 +88,32 @@ let isGameOver state maxround =
     @return Un boolean permettant de savoir si on peut effecteur le 'push'.
 *)
 let rec canPush view c direction countAlly countEnnemy playerNumber =
-  if not (isValid c view.playerBoard) && not (isOutOfBoard c view.playerBoard) then false else
-    if isOutOfBoard c view.playerBoard then 
-      if countEnnemy = 0 then false else
-        if countAlly > 0 && countAlly > countEnnemy then true
+  if (not (isValid c view.playerBoard)) && not (isOutOfBoard c view.playerBoard)
+  then false
+  else if isOutOfBoard c view.playerBoard then
+    if countEnnemy = 0 then false
+    else if countAlly > 0 && countAlly > countEnnemy then true
+    else false
+  else
+    match view.playerBoard.(getX c).(getY c) with
+    | Box 0 ->
+        if
+          countAlly <= 3
+          && ((countAlly = 0 && countEnnemy = 0) || countAlly > countEnnemy)
+        then true
         else false
-    else
-    match (view.playerBoard.(getX c).(getY c)) with
-    |Box 0 -> if (countAlly <= 3 && ((countAlly = 0 && countEnnemy = 0) || countAlly > countEnnemy)) then true else false
-    |Box a when a = playerNumber -> if countEnnemy > 0 then false else (true && canPush view (nextCoordinate c direction) direction (countAlly + 1) countEnnemy playerNumber)
-    |_ -> true && canPush view (nextCoordinate c direction) direction countAlly (countEnnemy+1) playerNumber
+    | Box a when a = playerNumber ->
+        if countEnnemy > 0 then false
+        else
+          true
+          && canPush view
+               (nextCoordinate c direction)
+               direction (countAlly + 1) countEnnemy playerNumber
+    | _ ->
+        true
+        && canPush view
+             (nextCoordinate c direction)
+             direction countAlly (countEnnemy + 1) playerNumber
 
 (** Permet de réaliser un 'push' si possible depuis la coordonnée actuelle.
     @param player Le joueur actuel
@@ -113,28 +121,40 @@ let rec canPush view c direction countAlly countEnnemy playerNumber =
     @param state L'état actuelle de notre jeu (contenant le plateau de jeu et les joueurs)
     @return Un outcome retournant soit l'état de notre matrice si le 'push' à pu se réaliser avec succès et une erreur sinon.
 *)
-let makePush player play state = 
+let makePush player play state =
   match play with
-  | Pull _ -> Error (IllegalMove "Erreur code : Essayer de faire un pull avec un push")
+  | Pull _ ->
+      Error (IllegalMove "Erreur code : Essayer de faire un pull avec un push")
   | Push a ->
       let can_push =
         match player with
         | Bot _ -> canPush (getView state player) a.coord a.dir 0 0 3
         | Player (b, _) -> canPush (getView state player) a.coord a.dir 0 0 b
       in
-      if not can_push then 
+      if not can_push then
         Error (IllegalMove "Vous ne pouvez pas réaliser de push")
       else
         let rec move matrix c direction current =
-          if isOutOfBoard c matrix then 
-            isGameOver { gameBoard = matrix; players = decrementPoint state.players player ; round = state.round} 20
+          if isOutOfBoard c matrix then
+            isGameOver
+              {
+                gameBoard = matrix;
+                players = decrementPoint state.players player;
+                round = state.round;
+              }
+              20
           else
             let temp = matrix.(getX c).(getY c) in
             matrix.(getX c).(getY c) <- current;
-            if temp = Box 0 then 
-              isGameOver { gameBoard = matrix; players = state.players ; round = state.round} 20
-            else 
-              move matrix (nextCoordinate c direction) direction temp
+            if temp = Box 0 then
+              isGameOver
+                {
+                  gameBoard = matrix;
+                  players = state.players;
+                  round = state.round;
+                }
+                20
+            else move matrix (nextCoordinate c direction) direction temp
         in
         move state.gameBoard a.coord a.dir (Box 0)
 
@@ -150,16 +170,23 @@ let makePush player play state =
     @return Un boolean permettant de savoir si on peut effecteur le 'pull'.
 *)
 let rec canPull state c count allyDir finalDir playerNumber =
-  if count = 0 then true else
-  match state.gameBoard.(getX c).(getY c) with
-  |Null -> false
-  |Box a when a != playerNumber -> false
-  |_ -> 
+  count = 0 ||
+  let board = state.gameBoard in
+  let x, y = (getX c, getY c) in
+  match board.(x).(y) with
+  | Null -> false
+  | Box a when a != playerNumber -> false
+  | _ -> (
       let newPos = nextCoordinate c finalDir in
-      if not (isValid c state.gameBoard) && not (isOutOfBoard c state.gameBoard) then false else
-        match state.gameBoard.(getX newPos).(getY newPos) with
-        |Box 0 -> true && canPull state (nextCoordinate c allyDir) (count-1) allyDir finalDir playerNumber
-        |_ -> false
+      let newX, newY = (getX newPos, getY newPos) in
+      isValid c state.gameBoard
+      && isOutOfBoard c state.gameBoard
+      &&
+      match board.(newX).(newY) with
+      | Box 0 ->
+          canPull state (nextCoordinate c allyDir) (count - 1) allyDir finalDir
+            playerNumber
+      | _ -> false)
 
 (** Permet de réaliser un 'push' si possible depuis la coordonnée actuelle.
     @param player Le joueur actuel
@@ -169,81 +196,90 @@ let rec canPull state c count allyDir finalDir playerNumber =
 *)
 let makePull player play state =
   match play with
-  |Push _ -> Error(IllegalMove "Erreur code : Essayer de faire un push avec un pull")
-  |Pull a ->
-    let can_pull =
-      match player with
-      |Bot _ -> canPull state a.coord a.count a.allyDir a.finalDir 3
-      |Player (b, _) -> canPull state a.coord a.count a.allyDir a.finalDir b
-    in 
-    if not can_pull then 
-      Error (IllegalMove "Il est interdit de faire ce coup")
-    else
-      let rec move matrix c count allyDir finalDir =
-        if count = 0 then isGameOver {gameBoard = matrix; players = state.players; round = state.round} 20 else
-          let newPos = nextCoordinate c finalDir in
-          matrix.(getX newPos).(getY newPos) <- matrix.(getX c).(getY c);
-          matrix.(getX c).(getY c) <- Box 0;
-          move matrix (nextCoordinate c allyDir) (count-1) allyDir finalDir
-      in move state.gameBoard a.coord a.count a.allyDir a.finalDir
-
+  | Push _ ->
+      Error (IllegalMove "Erreur code : Essayer de faire un push avec un pull")
+  | Pull a ->
+      let can_pull =
+        match player with
+        | Bot _ -> canPull state a.coord a.count a.allyDir a.finalDir 3
+        | Player (b, _) -> canPull state a.coord a.count a.allyDir a.finalDir b
+      in
+      if not can_pull then
+        Error (IllegalMove "Il est interdit de faire ce coup")
+      else
+        let rec move matrix c count allyDir finalDir =
+          if count = 0 then
+            isGameOver
+              {
+                gameBoard = matrix;
+                players = state.players;
+                round = state.round;
+              }
+              20
+          else
+            let newPos = nextCoordinate c finalDir in
+            matrix.(getX newPos).(getY newPos) <- matrix.(getX c).(getY c);
+            matrix.(getX c).(getY c) <- Box 0;
+            move matrix (nextCoordinate c allyDir) (count - 1) allyDir finalDir
+        in
+        move state.gameBoard a.coord a.count a.allyDir a.finalDir
 
 (*Probleme de typage obliger de preciser game state*)
-let getPlayerValue player =
-  match player with
-  |Bot _ -> 3
-  |Player (a,_) -> a
+let getPlayerValue player = match player with Bot _ -> 3 | Player (a, _) -> a
+let getRemaining player = match player with Bot a -> a | Player (_, a) -> a
+let makePushPlay c direc = Push { coord = c; dir = direc }
 
-let getRemaining player =
-  match player with
-  |Bot a -> a
-  |Player (_, a) -> a
-
-let makePushPlay c direc = Push {coord = c; dir = direc}
-let makePullPlay c numb dir1 dir2 = Pull {coord = c; count = numb; allyDir = dir1; finalDir = dir2}
+let makePullPlay c numb dir1 dir2 =
+  Pull { coord = c; count = numb; allyDir = dir1; finalDir = dir2 }
 
 let getBoardByView view = Array.map Array.copy view.playerBoard
-
 let getBoardByState state = Array.map Array.copy state.gameBoard
-
 let getPlayers state = state.players
 let getPlayer view = view.player
-
 let getRound state = state.round
 
-
-
 let getNewState state r =
-  { gameBoard = Array.map Array.copy state.gameBoard; players = state.players; round = r}
+  {
+    gameBoard = Array.map Array.copy state.gameBoard;
+    players = state.players;
+    round = r;
+  }
 
 let getErrorMessage error =
   match error with
   (*|BadCoordinate s -> "Erreur sur la coordonnées : " ^ s ^ "."*)
-  |IllegalMove s -> "Erreur lors de l'exécution de l'action " ^ s ^ "."
+  | IllegalMove s -> "Erreur lors de l'exécution de l'action : " ^ s ^ "."
 
 let isPlayerBox box player =
-  match box with
-  |Null -> false
-  |Box p -> (getPlayerValue player) = p
+  match box with Null -> false | Box p -> getPlayerValue player = p
 
-let initState players value = {gameBoard = init value; players = players; round = 0}
+let initState players value = { gameBoard = init value; players; round = 0 }
 let initPlayer value = if value = 3 then Bot 14 else Player (value, 14)
 
-let bot view = 
+let bot view =
   let rec aux i j board =
-    if(i>=((Array.length board) -1) && (j>=(Array.length board.(i))-1)) then (
-      let _ = Sys.command "clear" in print_string "Erreur lors de l'utilisation du bot"; exit 1;
-    )
+    if i >= Array.length board - 1 && j >= Array.length board.(i) - 1 then (
+      let _ = Sys.command "clear" in
+      print_string "Erreur lors de l'utilisation du bot";
+      exit 1)
     else
-    match board.(i).(j) with 
-    |Box 3 -> 
-      let coord = matrixToHexa i j in
-      if(canPush view coord Right 0 0 3) then makePushPlay coord Right 
-      else if(canPush view coord Left 0 0 3) then makePushPlay coord Left 
-      else if(canPush view coord UpRight 0 0 3) then makePushPlay coord UpRight 
-      else if(canPush view coord UpLeft 0 0 3) then makePushPlay coord UpLeft 
-      else if(canPush view coord DownRight 0 0 3) then makePushPlay coord DownRight 
-      else if(canPush view coord DownLeft 0 0 3) then makePushPlay coord DownLeft
-      else if(j>=((Array.length board) -1)) then aux (i+1) 0 board else aux i (j+1) board
-    |_ -> if(j>=((Array.length board) -1)) then aux (i+1) 0 board else aux i (j+1) board  
-    in aux 0 0 view.playerBoard
+      match board.(i).(j) with
+      | Box 3 ->
+          let coord = matrixToHexa i j in
+          let directions =
+            [ Right; Left; UpRight; UpLeft; DownRight; DownLeft ]
+          in
+          let rec try_directions = function
+            | [] ->
+                if j >= Array.length board - 1 then aux (i + 1) 0 board
+                else aux i (j + 1) board
+            | dir :: dirs ->
+                if canPush view coord dir 0 0 3 then makePushPlay coord dir
+                else try_directions dirs
+          in
+          try_directions directions
+      | _ ->
+          if j >= Array.length board - 1 then aux (i + 1) 0 board
+          else aux i (j + 1) board
+  in
+  aux 0 0 view.playerBoard
