@@ -3,7 +3,13 @@ open Abalone.Game
 open Abalone.Game_view
 
 
-let clear () = let _ = Sys.command "clear" in ()
+let clear () = 
+  let command =
+  if Sys.os_type = "Win32" then "cls"
+  else "clear"
+in
+ignore (Sys.command command)
+
 
 let red = "\x1b[31m"
 let green = "\x1b[32m"
