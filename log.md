@@ -10,3 +10,4 @@ https://moule.informatique.univ-paris-diderot.fr/dass/szpunar-das-go/-/issues/25
 ## Issue Fermé
 
 https://moule.informatique.univ-paris-diderot.fr/cisses/abalone/-/issues/19
+https://moule.informatique.univ-paris-diderot.fr/cisses/abalone/-/issues/15
