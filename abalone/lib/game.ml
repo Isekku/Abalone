@@ -170,23 +170,17 @@ let makePush player play state =
     @return Un boolean permettant de savoir si on peut effecteur le 'pull'.
 *)
 let rec canPull state c count allyDir finalDir playerNumber =
-  count = 0 ||
-  let board = state.gameBoard in
-  let x, y = (getX c, getY c) in
-  match board.(x).(y) with
-  | Null -> false
-  | Box a when a != playerNumber -> false
-  | _ -> (
+  if count = 0 then true else
+  match state.gameBoard.(getX c).(getY c) with
+  |Null -> false
+  |Box a when a != playerNumber -> false
+  |_ -> 
       let newPos = nextCoordinate c finalDir in
-      let newX, newY = (getX newPos, getY newPos) in
-      isValid c state.gameBoard
-      && isOutOfBoard c state.gameBoard
-      &&
-      match board.(newX).(newY) with
-      | Box 0 ->
-          canPull state (nextCoordinate c allyDir) (count - 1) allyDir finalDir
-            playerNumber
-      | _ -> false)
+      if not (isValid c state.gameBoard) && not (isOutOfBoard c state.gameBoard) then false else
+        match state.gameBoard.(getX newPos).(getY newPos) with
+        |Box 0 -> true && canPull state (nextCoordinate c allyDir) (count-1) allyDir finalDir playerNumber
+        |_ -> false
+
 
 (** Permet de réaliser un 'push' si possible depuis la coordonnée actuelle.
     @param player Le joueur actuel
