@@ -37,17 +37,27 @@ let stringToCoordinate s =
   else if String.length s != 2 then None
   else
     let first = String.get s 0 in
-    if not (first >= 'A' && first <= 'I') then None
+    if not ((first >= 'A' && first <= 'I') || (first >= 'a' && first <= 'i')) then None
     else
       let second = Char.code (String.get s 1) in
       if second - Char.code '0' < 0 || second - Char.code '0' > 9 then None
       else
         let offset c =
-          match c with 'A' -> 4 | 'B' -> 3 | 'C' -> 2 | 'D' -> 1 | _ -> 0
+          match c with 
+          |'A' -> 4
+          |'a' -> 4
+          |'B' -> 3 
+          |'b' -> 3
+          |'C' -> 2 
+          |'c' -> 2
+          |'D' -> 1 
+          |'d' -> 1
+          | _ -> 0
         in
+        let start = if (first >= 'A' && first <= 'I') then 'A' else 'a' in
         Some
           {
-            hx = Char.code first - Char.code 'A';
+            hx = Char.code first - Char.code start;
             hy = second - Char.code '0' - 1 + offset first;
           }
 
