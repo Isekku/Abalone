@@ -84,8 +84,11 @@ Commencer par C5 et en séléctionnant par la gauche aurait fonctionné.
 
 
 ## Comment lancer le jeu ?
-
-Placez vous dans le repertoire abalone puis exécutez :
+Il faut d'abord intaller la dépendant `ounit2` avant de pouvoir exécuter notre jeu :
+```ruby
+opam install ounit2
+```
+Placez vous dans le repertoire abalone (le 2ème) puis exécutez :
 ```ruby
 dune exec abalone
 ```

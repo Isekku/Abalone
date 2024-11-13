@@ -3,31 +3,31 @@ open Abalone.Game
 open Abalone.Game_view
 
 
-let clear () = let _ = Sys.command "clear" in ()
+let clear () =
+  let command =
+  if Sys.os_type = "Win32" then "cls"
+  else "clear"
+in
+ignore (Sys.command command)
+
 
 let red = "\x1b[31m"
 let green = "\x1b[32m"
 let blue = "\x1b[34m"
 let purple = "\x1b[35m"
-
 let bold = "\x1b[1m"
 let reset = "\x1b[0m"
-
 let errorValue = bold ^ red ^ "Valeur incorrecte" ^ reset
-(*let error s = bold ^ red ^ s ^ reset*)
 
 let pushText = bold ^ green ^ "(1) Push" ^ reset
 let pullText = bold ^ blue ^ "(2) Pull" ^ reset
-
 let upLeftText = bold ^ "(1) Up Left\n" ^ reset
 let upRightText = bold ^ "(2) Up Right\n" ^ reset
 let leftText = bold ^ "(3) Left\n" ^ reset
 let rightText = bold ^ "(4) Right\n" ^ reset
 let downLeftPushText = bold ^ "(5) Down Left\n" ^ reset
 let downRightPushText = bold ^ "(6) Down Right\n" ^ reset
-
 let throwBackText = bold ^ purple ^ "(9) Retour au menu" ^ reset
-
 let directionText = " " ^ upLeftText ^ " " ^ upRightText ^ " " ^ leftText ^ " " ^ rightText ^ " " ^ downLeftPushText ^ " " ^ downRightPushText
 
 (**Fonction permettant de récupérer une coordonnée en format A0 donné par l'utilisateur (sur le terminal en String) et de le convertir en type coordinate.
@@ -119,106 +119,15 @@ let rec makeState () =
     makeState ();
   )
 
-(**Fonction permettant de générer le menu principal du jeu affichant le joueur actuel et le plateau. Elle permet à l'utilisateur de réaliser un 'push' ou un 'pull'
-  @param state Etat actuel du jeu.
-  @param view Vue du joueur actuel.
-  @return Fin du programme si le jeu est terminé et s'appelle lui-même sinon.
-*)
-let rec mainMenu state view =
-  display view;
-  print_string ("Quel action souhaitez vous faire ?\n" ^ pushText ^ " " ^ pullText ^ " : ");
-  let value = read_line () in
-  if value = "1" then (
-    try (
-        clear();
-        let coord = coordinateText view in match coord with
-        |None -> errorState state view errorValue
-        |Some c -> (
-        try (
-          clear();
-          let dir = directionTextMessage view "Direction voulue" c in match dir with
-          |None -> errorState state view errorValue
-          |Some d -> (
-            let play = makePushPlay c d in
-            let outcome = makePush (getPlayer view) play state in
-            match outcome with
-            |Error _ -> errorState state view errorValue
-            |Next s -> (
-              clear();
-              let newView = switchView s (getPlayer view) in
-              let newState = incrementScore s (getPlayer newView) in
-              botIsPlaying newState newView;
-            )
-            |Endgame p -> endGameMessage p
-          )
-        )
-        with
-        |Failure _ -> cleanAndThrowBack state view
-      )
-    )
-    with
-    |Failure _ -> cleanAndThrowBack state view
-  )
-  else if value = "2" then (
-    clear ();
-    try (
-      let coord = coordinateText view in match coord with
-      |None -> errorState state view errorValue
-      |Some c -> (
-        try (
-          clear();
-          let numb = numberText view c in match numb with
-          |None -> errorState state view errorValue
-          |Some n -> (
-            clear();
-            try (
-              let dir = if n = 1 then Some Right else directionTextMessage view "Direction des alliés" c in match dir with
-              |None -> errorState state view errorValue
-              |Some aD -> (
-                try(
-                  clear();
-                  let dir = directionTextWithPreview view "Direction voulue" c n aD in match dir with
-                  |None -> errorState state view errorValue
-                  |Some fD -> (
-                    let play = makePullPlay c n aD fD in
-                    let outcome = makePull (getPlayer view) play state in
-                    match outcome with
-                    |Error _ -> errorState state view errorValue
-                    |Next s -> (
-                      clear();
-                      let newView = switchView s (getPlayer view) in
-                      let newState = incrementScore s (getPlayer newView) in
-                      botIsPlaying newState newView;
-                    )
-                    |Endgame p -> endGameMessage p
-                  )
-                )
-                with
-                |Failure _ -> cleanAndThrowBack state view
-              )
-            )
-            with
-            |Failure _ -> cleanAndThrowBack state view
-          )
-        )
-        with
-        |Failure _ -> cleanAndThrowBack state view
-      )
-    )
-    with
-    |Failure _ -> cleanAndThrowBack state view
-  )
-  else errorState state view errorValue
-
 (**Fonction permettant de relancer le menu principal avec un message d'erreur et un affichage propre.
   @param state Etat actuel du jeu.
   @param view Vue du joueur actuel.
   @param message Message d'erreur.
   @return Affichage de l'erreur et l'affichage du menu principal.
 *)
-and errorState state view message =
+let rec errorState state view message =
   clear ();
-  print_endline message;
+  print_endline (bold ^ red ^ message ^ reset);
   mainMenu state view
 
 (**Fonction permettant de relancer le menu principal avec un affichage propre.
@@ -230,20 +139,112 @@ and cleanAndThrowBack state view =
   clear ();
   mainMenu state view;
 
+(**Fonction permettant de gérer le tour du bot en fonction de l'état actuel du jeu et de la vue du joueur actuel.*)
 and botIsPlaying state view =
   if getPlayerValue (getPlayer view) = 3 then
     let play = bot view in
     let outcome = makePush (getPlayer view) play state in
     match outcome with
-    |Endgame p -> endGameMessage p
-    |Error _ -> failwith "Erreur code"
-    |Next s -> (
+    | Endgame p -> endGameMessage p
+    | Error _ -> failwith "Erreur code"
+    | Next s -> (
       let newView = switchView s (getPlayer view) in
       let newState = incrementScore s (getPlayer newView) in
       mainMenu newState newView;
     )
-else mainMenu state view;;
+  else mainMenu state view
 
+and getCoordinate view =
+  clear ();
+  match coordinateText view with
+  | None -> raise (Failure "Coordonnées invalides")
+  | Some c -> c
+
+(**Fonction permettant de gérer le push en fonction de l'état actuel du jeu et de la vue du joueur actuel.*)
+and handlePush state view =
+  let handleFailure message = errorState state view message in
+
+  let getDirection c =
+    clear ();
+    match directionTextMessage view "Direction voulue" c with
+    | None -> raise (Failure "Direction invalide")
+    | Some d -> d
+  in
+
+  try
+    let c = getCoordinate view in
+    let d = getDirection c in
+    let play = makePushPlay c d in
+    match makePush (getPlayer view) play state with
+    | Error s -> handleFailure (getErrorMessage s)
+    | Next s ->
+        clear ();
+        let newView = switchView s (getPlayer view) in
+        let newState = incrementScore s (getPlayer newView) in
+        botIsPlaying newState newView
+    | Endgame p -> endGameMessage p
+  with
+  | Failure f -> handleFailure f
+
+(**Fonction permettant de gérer le pull en fonction de l'état actuel du jeu et de la vue du joueur actuel.*)
+and handlePull state view =
+  let handleFailure message = errorState state view message in
+
+  let getNumber c =
+    clear ();
+    match numberText view c with
+    | None -> raise (Failure "Mauvais format de nombre")
+    | Some n -> n
+  in
+
+  let getAllyDirection c n =
+    clear ();
+    if n = 1 then Some Right else directionTextMessage view "Direction des alliés" c
+  in
+
+  let getFinalDirection c n aD =
+    clear ();
+    directionTextWithPreview view "Direction voulue" c n aD
+  in
+
+  try
+    let c = getCoordinate view in
+    let n = getNumber c in
+    let aD = match getAllyDirection c n with
+      | None -> raise (Failure "Direction des alliés invalide")
+      | Some dir -> dir
+    in
+    match getFinalDirection c n aD with
+    | None -> raise (Failure "Direction finale invalide")
+    | Some fD ->
+        let play = makePullPlay c n aD fD in
+        match makePull (getPlayer view) play state with
+        | Error e -> errorState state view (getErrorMessage e)
+        | Next s ->
+            clear ();
+            let newView = switchView s (getPlayer view) in
+            let newState = incrementScore s (getPlayer newView) in
+            botIsPlaying newState newView
+        | Endgame p -> endGameMessage p
+  with
+  | Failure f -> handleFailure f
+
+
+(**Fonction permettant de générer le menu principal du jeu affichant le joueur actuel et le plateau. Elle permet à l'utilisateur de réaliser un 'push' ou un 'pull'
+  @param state Etat actuel du jeu.
+  @param view Vue du joueur actuel.
+  @return Fin du programme si le jeu est terminé et s'appelle lui-même sinon.
+*)
+and mainMenu state view =
+  display view;
+  print_string ("Quel action souhaitez vous faire ?\n" ^ pushText ^ " " ^ pullText ^ " : ");
+  let value = read_line () in
+  match value with
+  | "1" -> handlePush state view
+  | "2" -> handlePull state view
+  | _ -> errorState state view errorValue
+
+(**Fonction permettant de lancer le jeu en initialisant l'état du jeu et la vue du joueur actuel.*)
 let () =
   clear ();
 
