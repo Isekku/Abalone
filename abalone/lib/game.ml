@@ -56,17 +56,17 @@ let switchView state player =
       print_string "testostérone";
       { playerBoard = state.gameBoard; player }
 
-(** Donne le nombre de pions restants d'un joueurs 
+(** Donne le nombre de pions restants d'un joueurs
     @param player
     @return int (Nombre de pions)
 **)
 let remainingPawns player =
   match player with Bot pawns -> pawns | Player (_, pawns) -> pawns
 
-(** Verifie si la partie est fini 
+(** Vérifie si la partie est fini
     @param game_state
-    @param int 
-    @return outcome (Le joueur gagnant ou le prochain etat de jeu)
+    @param int
+    @return outcome (Le joueur gagnant ou le prochain état de jeu)
 **)
 let isGameOver state maxround =
   let p1, p2 = state.players in
@@ -83,37 +83,37 @@ let isGameOver state maxround =
     @param c La coordonnée du point actuel.
     @param direction La direction vers lequel on veut réaliser le 'push'
     @param countAlly Accumulateur permettant de compter le nombre d'allié.
-    @param countEnnemy Accumulateur permettant de compter le nombre d'ennemi.
+    @param countEnemy Accumulateur permettant de compter le nombre d'ennemi.
     @param playerNumber Valeur représentant le joueur actuel.
     @return Un boolean permettant de savoir si on peut effecteur le 'push'.
 *)
-let rec canPush view c direction countAlly countEnnemy playerNumber =
+let rec canPush view c direction countAlly countEnemy playerNumber =
   if (not (isValid c view.playerBoard)) && not (isOutOfBoard c view.playerBoard)
   then false
   else if isOutOfBoard c view.playerBoard then
-    if countEnnemy = 0 then false
-    else if countAlly > 0 && countAlly > countEnnemy then true
+    if countEnemy = 0 then false
+    else if countAlly > 0 && countAlly > countEnemy then true
     else false
   else
     match view.playerBoard.(getX c).(getY c) with
     | Box 0 ->
         if
           countAlly <= 3
-          && ((countAlly = 0 && countEnnemy = 0) || countAlly > countEnnemy)
+          && ((countAlly = 0 && countEnemy = 0) || countAlly > countEnemy)
         then true
         else false
     | Box a when a = playerNumber ->
-        if countEnnemy > 0 then false
+        if countEnemy > 0 then false
         else
           true
           && canPush view
                (nextCoordinate c direction)
-               direction (countAlly + 1) countEnnemy playerNumber
+               direction (countAlly + 1) countEnemy playerNumber
     | _ ->
         true
         && canPush view
              (nextCoordinate c direction)
-             direction countAlly (countEnnemy + 1) playerNumber
+             direction countAlly (countEnemy + 1) playerNumber
 
 (** Permet de réaliser un 'push' si possible depuis la coordonnée actuelle.
     @param player Le joueur actuel
@@ -174,7 +174,7 @@ let rec canPull state c count allyDir finalDir playerNumber =
   match state.gameBoard.(getX c).(getY c) with
   |Null -> false
   |Box a when a != playerNumber -> false
-  |_ -> 
+  |_ ->
       let newPos = nextCoordinate c finalDir in
       if not (isValid c state.gameBoard) && not (isOutOfBoard c state.gameBoard) then false else
         match state.gameBoard.(getX newPos).(getY newPos) with
@@ -218,7 +218,7 @@ let makePull player play state =
         in
         move state.gameBoard a.coord a.count a.allyDir a.finalDir
 
-(*Probleme de typage obliger de preciser game state*)
+(*Problème de typage obliger de preciser game state*)
 let getPlayerValue player = match player with Bot _ -> 3 | Player (a, _) -> a
 let getRemaining player = match player with Bot a -> a | Player (_, a) -> a
 let makePushPlay c direc = Push { coord = c; dir = direc }

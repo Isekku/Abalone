@@ -37,7 +37,7 @@ let display view =
         Printf.printf " %c  " letter;
         null_space row;
 
-        (*Espace pour creer la forme hexagonale*)
+        (*Espace pour créer la forme hexagonale*)
         Array.iter
           (fun elem ->
             match elem with
@@ -45,7 +45,7 @@ let display view =
             | Box player -> printBoxPlayer player false)
           row;
         print_newline ();
-        print_newline () (* Saute 2 lignes par esthetisme *))
+        print_newline () (* Saute 2 lignes par esthétisme *))
       board
   in
   print_board (getBoardByView view);
@@ -69,7 +69,7 @@ let displayWithCoordinate view c =
         Printf.printf " %c  " letter;
         null_space row;
 
-        (*Espace pour creer la forme hexagonale*)
+        (*Espace pour créer la forme hexagonale*)
         Array.iteri
           (fun colCount elem ->
             match elem with
@@ -80,7 +80,7 @@ let displayWithCoordinate view c =
                 else printBoxPlayer player false)
           row;
         print_newline ();
-        print_newline () (* Saute 2 lignes par esthetisme *))
+        print_newline () (* Saute 2 lignes par esthétisme *))
       board
   in
   print_board (getBoardByView view);
@@ -106,20 +106,20 @@ let displayWithDirection view c count dir =
         Printf.printf " %c  " letter;
         null_space row;
 
-        (*Espace pour creer la forme hexagonale*)
+        (*Espace pour créer la forme hexagonale*)
         Array.iteri
           (fun colCount elem ->
             match elem with
             | Null -> () (*N'affiche rien si ce n'est pas une case du jeu*)
             | Box player ->
-                let bool = 
+                let bool =
                   (getX c = rowCount && getY c = colCount)
                   || (count >= 2 && getX c2 = rowCount && getY c2 = colCount)
                   || (count >= 3 && getX c3 = rowCount && getY c3 = colCount) in
                 printBoxPlayer player bool)
           row;
         print_newline ();
-        print_newline () (* Saute 2 lignes par esthetisme *))
+        print_newline () (* Saute 2 lignes par esthétisme *))
       board
   in
   print_board (getBoardByView view);

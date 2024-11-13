@@ -2,7 +2,7 @@ open Board
 
 (* Player (number,pawns) | Bot pawns *)
 type player
-type play 
+type play
 type error
 
 type game_state
@@ -14,7 +14,7 @@ type outcome = Next of game_state
 
 
 (*=============TODO=============*)
-(*Bien definir les fonction (les changer d'endroits si necessaire)*)
+(*Bien définir les fonction (les changer d'endroits si nécessaire)*)
 
 val switchView : game_state -> player -> game_view
 val makePush : player -> play -> game_state -> outcome
@@ -48,7 +48,7 @@ val initPlayer : int -> player
 
 val bot : game_view -> play
 
-(* 
+(*
 val view : game_state -> player -> game_view
 val display : game_view -> unit
 val act : player -> play -> game_state

@@ -26,7 +26,7 @@ let isValid c matrix =
 let isOutOfBoard c matrix =
   try matrix.(c.hx).(c.hy) = Null
   with _ ->
-    c.hx = -1 && c.hy >= 0 || c.hy = -1 && c.hx >= 0 
+    c.hx = -1 && c.hy >= 0 || c.hy = -1 && c.hx >= 0
 
 (**Fonction permettant d'avoir une coordonnée en fonction d'un string.
   @param s String représentant une coordonnée.
@@ -75,7 +75,7 @@ let stringToDirection s =
   | "6" -> Some DownRight
   | "9" -> failwith "Retour au menu principal"
   | _ -> None
-(*Fonction permettant d'ajouteer les Null dans un tableau*)
+(*Fonction permettant d'ajouter les Null dans un tableau*)
 
 (** Fonction permettant d'ajouter un certains nombre de nombre de Null dans une liste
     @param count Représente le nombre de Null à ajouter
@@ -89,7 +89,7 @@ let rec addInLine count j array f =
     array.(j) <- Null;
     addInLine (count - 1) (f j 1) array f)
 
-(** Fonction permettant d'ajouter des Null dans une matrice et de continuer chez ses sucesseurs.
+(** Fonction permettant d'ajouter des Null dans une matrice et de continuer chez ses successeurs.
   @param count Représente le nombre de Null à ajouter
   @param i Représentant la ligne de notre matrice où le changement sera appliqué.
   @param matrix Représente notre matrice.
@@ -100,7 +100,7 @@ let rec addFirst count i matrix =
     addInLine count 0 matrix.(i) ( + );
     addFirst (count - 1) (i + 1) matrix)
 
-(** Fonction permettant d'ajouter des Null dans une matrice et de continuer chez ses prédecesseur
+(** Fonction permettant d'ajouter des Null dans une matrice et de continuer chez ses prédécesseur
   @param count Représente le nombre de Null à ajouter
   @param i Représentant la ligne de notre matrice où le changement sera appliqué.
   @param matrix Représente notre matrice.
@@ -174,7 +174,7 @@ let nextCoordinate c direction =
 
 (*Autres*)
 
-(** Fonction permettant d'initaliser le plateau de jeu
+(** Fonction permettant d'initialiser le plateau de jeu
     @return Le plateau de jeu initialisé.
 *)
 
