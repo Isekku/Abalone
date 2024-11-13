@@ -181,7 +181,6 @@ let rec canPull state c count allyDir finalDir playerNumber =
         |Box 0 -> true && canPull state (nextCoordinate c allyDir) (count-1) allyDir finalDir playerNumber
         |_ -> false
 
-
 (** Permet de réaliser un 'push' si possible depuis la coordonnée actuelle.
     @param player Le joueur actuel
     @param play Le coup réaliser par le joueur actuelle
@@ -232,6 +231,12 @@ let getPlayers state = state.players
 let getPlayer view = view.player
 let getRound state = state.round
 
+let rec allyIsPresent view c d n player =
+  n = 0 || 
+  match getBox (getBoardByView view) c with
+  |None -> false
+  |Some a -> if getPlayerValue player = getBoxValue a then true && allyIsPresent view (nextCoordinate c d) d (n-1) player else false
+
 let getNewState state r =
   {
     gameBoard = Array.map Array.copy state.gameBoard;
@@ -249,6 +254,7 @@ let isPlayerBox box player =
 
 let initState players value = { gameBoard = init value; players; round = 0 }
 let initPlayer value = if value = 3 then Bot 14 else Player (value, 14)
+
 
 let bot view =
   let rec aux i j board =
