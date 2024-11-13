@@ -188,6 +188,9 @@ let init value =
   matrix
 
 let getBox board c = try Some board.(c.hx).(c.hy) with _ -> None
+let getBoxValue box = match box with
+  |Null -> -1
+  |Box a -> a
 let getX c = c.hx
 let getY c = c.hy
 let getCoordinate c = (c.hx, c.hy)

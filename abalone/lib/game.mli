@@ -37,6 +37,7 @@ val getPlayer : game_view -> player
 val getRound : game_state -> int
 
 val isPlayerBox : box -> player -> bool
+val allyIsPresent : game_view -> coordinate -> direction -> int -> player -> bool
 
 val getView : game_state -> player -> game_view
 val getNewState : game_state -> int -> game_state

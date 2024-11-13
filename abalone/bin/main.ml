@@ -158,7 +158,13 @@ and getCoordinate view =
   clear ();
   match coordinateText view with
   | None -> raise (Failure "Coordonnées invalides")
-  | Some c -> c
+  | Some c ->
+    let player = getPlayer view in
+    let board = getBoardByView view in
+    match getBox board c with
+    |None -> raise (Failure "Coordonnées hors limite")
+    |Some a -> if getBoxValue a = getPlayerValue player then c else raise (Failure "Aucun pion allié dans la case")
+
 
 (**Fonction permettant de gérer le push en fonction de l'état actuel du jeu et de la vue du joueur actuel.*)
 and handlePush state view =
@@ -199,7 +205,11 @@ and handlePull state view =
 
   let getAllyDirection c n =
     clear ();
-    if n = 1 then Some Right else directionTextMessage view "Direction des alliés" c
+    if n = 1 then Some Right else 
+      let dir = directionTextMessage view "Direction des alliés" c in
+      match dir with
+      |None -> None
+      |Some d -> if allyIsPresent view c d n (getPlayer view) then Some d else raise (Failure "Aucun allié(s) dans la direction")
   in
 
   let getFinalDirection c n aD =

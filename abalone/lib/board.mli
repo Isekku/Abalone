@@ -16,6 +16,7 @@ val isValid : coordinate -> box array array -> bool
 val isOutOfBoard : coordinate -> box array array -> bool
 
 val getBox : box array array -> coordinate -> box option
+val getBoxValue : box -> int
 val getX : coordinate -> int
 val getY : coordinate -> int
 val getCoordinate : coordinate -> int*int
