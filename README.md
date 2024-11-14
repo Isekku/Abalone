@@ -8,16 +8,17 @@ Ce projet est une implémentation en OCaml du jeu de société Abalone. Deux jou
 
 
 ## Règle du jeu
+Page Wikipedia : https://fr.wikipedia.org/wiki/Abalone_(jeu)
 
 Chaque joueur dispose de 14 billes, réparties de part et d'autre du plateau. À tour de rôle, les joueurs peuvent déplacer leurs billes en choisissant parmi deux types de mouvements :
 
-**Poussée** : un joueur peut pousser une de ses billes, pouvant ainsi déplacer jusqu'à deux de ses propres billes et au maximum deux billes adverses.
+**Poussée** (_push_) : un joueur peut pousser une de ses billes, pouvant ainsi déplacer jusqu'à deux de ses propres billes et au maximum deux billes adverses.
 
 <div align="center">
     <img src="https://upload.wikimedia.org/wikipedia/commons/2/28/Abalone_inline.svg" alt="Abalone" width="150"/>
 </div>
 
-**Déplacement groupé** : un joueur peut sélectionner jusqu'à trois de ses propres billes et les déplacer ensemble dans une direction commune.
+**Déplacement groupé** (_pull_) : un joueur peut sélectionner jusqu'à trois de ses propres billes et les déplacer ensemble dans une direction commune.
 
 <div align="center">
     <img src="https://upload.wikimedia.org/wikipedia/commons/4/48/Abalone_broadside.svg" alt="Abalone" width="150"/>
@@ -65,7 +66,7 @@ Choisissez des coordonnées (En commençant par la ligne et ensuite par la colon
 
 Combien de pion souhaitez-vous pull ? (minimum 1 et maximum 3) : 3
 
-Choissiez la direction : 
+Choisissez la direction : 
  (1) Up Left
  (2) Up Right
  (3) Left
