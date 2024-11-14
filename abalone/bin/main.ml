@@ -19,8 +19,8 @@ let bold = "\x1b[1m"
 let reset = "\x1b[0m"
 let errorValue = bold ^ red ^ "Valeur incorrecte" ^ reset
 
-let pushText = bold ^ green ^ "(1) Push" ^ reset
-let pullText = bold ^ blue ^ "(2) Pull" ^ reset
+let pushText = bold ^ green ^ "(1) Poussée" ^ reset
+let pullText = bold ^ blue ^ "(2) Déplacement groupé" ^ reset
 let upLeftText = bold ^ "(1) Up Left\n" ^ reset
 let upRightText = bold ^ "(2) Up Right\n" ^ reset
 let leftText = bold ^ "(3) Left\n" ^ reset
