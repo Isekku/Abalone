@@ -70,10 +70,8 @@ let remainingPawns player =
 **)
 let isGameOver state maxround =
   let p1, p2 = state.players in
-  if state.round > maxround then
-    if remainingPawns p1 > remainingPawns p2 then Endgame p1 else Endgame p2
-  else if remainingPawns p1 = 0 then Endgame p2
-  else if remainingPawns p2 = 0 then Endgame p1
+  if remainingPawns p1 <= 8 then Endgame p2 (*on regarde si le joueur il lui reste 8 pions ca veut dire que il a perdu car il commence avec 14*)
+  else if remainingPawns p2 <= 8 then Endgame p1(*et il perd si il a perdu 6 pieces*)
   else Next state
 
 (*Fonctions permettant de réaliser un pull*)
