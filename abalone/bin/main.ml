@@ -143,7 +143,7 @@ and cleanAndThrowBack state view =
 and botIsPlaying state view =
   if getPlayerValue (getPlayer view) = 3 then
     let play = bot view in
-    let outcome = makePush (getPlayer view) play state in
+    let outcome = act (getPlayer view) play state in
     match outcome with
     | Endgame p -> endGameMessage p
     | Error _ -> failwith "Erreur code"
@@ -181,7 +181,7 @@ and handlePush state view =
     let c = getCoordinate view in
     let d = getDirection c in
     let play = makePushPlay c d in
-    match makePush (getPlayer view) play state with
+    match act (getPlayer view) play state with
     | Error s -> handleFailure (getErrorMessage s)
     | Next s ->
         clear ();
@@ -228,7 +228,7 @@ and handlePull state view =
     | None -> raise (Failure "Direction finale invalide")
     | Some fD ->
         let play = makePullPlay c n aD fD in
-        match makePull (getPlayer view) play state with
+        match act (getPlayer view) play state with
         | Error e -> errorState state view (getErrorMessage e)
         | Next s ->
             clear ();

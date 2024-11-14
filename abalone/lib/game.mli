@@ -17,8 +17,7 @@ type outcome = Next of game_state
 (*Bien définir les fonction (les changer d'endroits si nécessaire)*)
 
 val switchView : game_state -> player -> game_view
-val makePush : player -> play -> game_state -> outcome
-val makePull : player -> play -> game_state -> outcome
+val act : player -> play -> game_state -> outcome
 
 (*val act : player -> play -> box array array -> bool*)
 val getPlayerValue : player -> int

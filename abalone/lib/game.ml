@@ -219,7 +219,11 @@ let makePull player play state =
         in
         move state.gameBoard a.coord a.count a.allyDir a.finalDir
 
-(*Problème de typage obliger de preciser game state*)
+
+let act player play state =
+  match play with
+  |Push _ -> makePush player play state
+  |Pull _ -> makePull player play state
 let getPlayerValue player = match player with Bot _ -> 3 | Player (a, _) -> a
 let getRemaining player = match player with Bot a -> a | Player (_, a) -> a
 let makePushPlay c direc = Push { coord = c; dir = direc }
