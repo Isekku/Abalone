@@ -12,13 +12,13 @@ Page Wikipedia : https://fr.wikipedia.org/wiki/Abalone_(jeu)
 
 Chaque joueur dispose de 14 billes, réparties de part et d'autre du plateau. À tour de rôle, les joueurs peuvent déplacer leurs billes en choisissant parmi deux types de mouvements :
 
-**Poussée** (_push_) : un joueur peut pousser une de ses billes, pouvant ainsi déplacer jusqu'à deux de ses propres billes et au maximum deux billes adverses.
+**Poussée** : un joueur peut pousser une de ses billes, pouvant ainsi déplacer jusqu'à deux de ses propres billes et au maximum deux billes adverses.
 
 <div align="center">
     <img src="https://upload.wikimedia.org/wikipedia/commons/2/28/Abalone_inline.svg" alt="Abalone" width="150"/>
 </div>
 
-**Déplacement groupé** (_pull_) : un joueur peut sélectionner jusqu'à trois de ses propres billes et les déplacer ensemble dans une direction commune.
+**Déplacement groupé** : un joueur peut sélectionner jusqu'à trois de ses propres billes et les déplacer ensemble dans une direction commune.
 
 <div align="center">
     <img src="https://upload.wikimedia.org/wikipedia/commons/4/48/Abalone_broadside.svg" alt="Abalone" width="150"/>
@@ -60,7 +60,7 @@ la direction du nombre de billes et la direction de leur déplacement.
 Pour déplacer les billes C3 C4 C5 en bas a droite :
 ```ruby
 Quel action souhaitez vous faires ?
-(1) Push (2) Pull : 2
+(1) Poussée (2) Déplacement groupé : 2
 
 Choisissez des coordonnées (En commençant par la ligne et ensuite par la colonne) : C3
 
