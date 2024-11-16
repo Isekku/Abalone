@@ -7,6 +7,10 @@ https://moule.informatique.univ-paris-diderot.fr/aouini/bataille-navalle/-/issue
 
 https://moule.informatique.univ-paris-diderot.fr/dass/szpunar-das-go/-/issues/25
 
+## Merge Request
+
+https://moule.informatique.univ-paris-diderot.fr/piget/blokus/-/merge_requests/12
+
 ## Issue Fermé
 
 https://moule.informatique.univ-paris-diderot.fr/cisses/abalone/-/issues/19
