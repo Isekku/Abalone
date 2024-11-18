@@ -15,6 +15,9 @@ https://moule.informatique.univ-paris-diderot.fr/buisine/domino_Enzo_Jawad/-/iss
 
 https://moule.informatique.univ-paris-diderot.fr/buisine/domino_Enzo_Jawad/-/issues/17
 
+https://moule.informatique.univ-paris-diderot.fr/mansoury/blokusppf-2024/-/issues/21
+
+https://moule.informatique.univ-paris-diderot.fr/marc-anthony-ocaml/ochess/-/issues/20
 
 ## Merge Request
 
