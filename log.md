@@ -19,6 +19,7 @@ https://moule.informatique.univ-paris-diderot.fr/piget/blokus/-/merge_requests/1
 
 https://moule.informatique.univ-paris-diderot.fr/dufosse/projet-shogi/-/merge_requests/34
 
+https://moule.informatique.univ-paris-diderot.fr/linl/sokoban/-/merge_requests/13
 ## Issue Fermé
 
 https://moule.informatique.univ-paris-diderot.fr/cisses/abalone/-/issues/19
