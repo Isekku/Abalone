@@ -9,9 +9,15 @@ https://moule.informatique.univ-paris-diderot.fr/dass/szpunar-das-go/-/issues/25
 
 https://moule.informatique.univ-paris-diderot.fr/piget/blokus/-/issues/20
 
+https://moule.informatique.univ-paris-diderot.fr/buisine/domino_Enzo_Jawad/-/issues/19
+
+https://moule.informatique.univ-paris-diderot.fr/buisine/domino_Enzo_Jawad/-/issues/17
+
 ## Merge Request
 
 https://moule.informatique.univ-paris-diderot.fr/piget/blokus/-/merge_requests/12
+
+https://moule.informatique.univ-paris-diderot.fr/dufosse/projet-shogi/-/merge_requests/34
 
 ## Issue Fermé
 
