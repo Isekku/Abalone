@@ -19,7 +19,7 @@ https://moule.informatique.univ-paris-diderot.fr/mansoury/blokusppf-2024/-/issue
 
 https://moule.informatique.univ-paris-diderot.fr/marc-anthony-ocaml/ochess/-/issues/20
 
-https://www.notion.so/isekku/Faire-quelques-merge-request-pour-la-phase-2-1413cf7cae6880d78752fdf75c6b02e9?pvs=4#1423cf7cae6880b684fbf661458c09b0
+https://moule.informatique.univ-paris-diderot.fr/marc-anthony-ocaml/ochess/-/issues/19
 
 ## Merge Request
 
