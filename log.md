@@ -11,7 +11,10 @@ https://moule.informatique.univ-paris-diderot.fr/piget/blokus/-/issues/20
 
 https://moule.informatique.univ-paris-diderot.fr/buisine/domino_Enzo_Jawad/-/issues/19
 
+https://moule.informatique.univ-paris-diderot.fr/buisine/domino_Enzo_Jawad/-/issues/18
+
 https://moule.informatique.univ-paris-diderot.fr/buisine/domino_Enzo_Jawad/-/issues/17
+
 
 ## Merge Request
 
