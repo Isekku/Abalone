@@ -178,7 +178,7 @@ let rec canPull state c count allyDir finalDir playerNumber =
   |Box a when a != playerNumber -> false
   |_ ->
       let newPos = nextCoordinate c finalDir in
-      if not (isValid c state.gameBoard) && not (isOutOfBoard c state.gameBoard) then false else
+      if not (isValid c state.gameBoard) || not (isOutOfBoard c state.gameBoard) then false else
         match state.gameBoard.(getX newPos).(getY newPos) with
         |Box 0 -> true && canPull state (nextCoordinate c allyDir) (count-1) allyDir finalDir playerNumber
         |_ -> false
