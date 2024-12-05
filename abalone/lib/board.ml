@@ -26,7 +26,7 @@ let isValid c matrix =
 let isOutOfBoard c matrix =
   try matrix.(c.hx).(c.hy) = Null
   with _ ->
-    c.hx = -1 && c.hy >= 0 || c.hy = -1 && c.hx >= 0
+    c.hx = -1 && c.hy >= 0 || c.hy = -1 && c.hx >= 0 || c.hx = Array.length matrix || c.hy = Array.length matrix
 
 (**Fonction permettant d'avoir une coordonnée en fonction d'un string.
   @param s String représentant une coordonnée.
