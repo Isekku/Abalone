@@ -94,7 +94,7 @@ let rec canPush view c direction countAlly countEnemy playerNumber =
   then false
   else if isOutOfBoard c view.playerBoard then
     if countEnemy = 0 then false
-    else if countAlly > 0 && countAlly > countEnemy then true
+    else if countAlly > 0 && countAlly > countEnemy && countAlly <= 3 then true
     else false
   else
     match view.playerBoard.(getX c).(getY c) with
